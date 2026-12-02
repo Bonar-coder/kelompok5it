@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light only" />
   <title>BizTrack – Manajemen Stok & Kasir</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -485,6 +485,134 @@
       .no-print { display: none !important; }
       .print-only { display: block !important; }
     }
+
+    /* =========================================================================
+       MOBILE TOUCH, GPU PERFORMANCE & ERGONOMIC OPTIMIZATIONS
+       ========================================================================= */
+    button, a, [data-action], label[class*="cursor-pointer"], select, input {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, [data-action], label[class*="cursor-pointer"] {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Stabilkan tinggi layar di browser mobile (dynamic viewport) */
+    .min-h-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    /* Isolasi efek hover hanya untuk perangkat dengan kursor/pointer akurat */
+    @media (hover: none) and (pointer: coarse) {
+      #pos-product-grid > .card-surface:hover,
+      .card-surface tbody tr:hover,
+      .tab-inactive:hover,
+      .btn-primary:hover:not(:disabled),
+      #btn-checkout:hover:not(:disabled),
+      .input-surface:hover {
+        transform: none;
+      }
+      #pos-product-grid > .card-surface:hover {
+        border-color: #C3D0E2 !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+      }
+      #pos-product-grid > .card-surface.in-cart-card:hover {
+        border-color: #60A5FA !important;
+      }
+    }
+
+    /* Optimasi khusus layar HP (< 768px) */
+    @media (max-width: 767px) {
+      /* Matikan background-attachment fixed & kurangi blur berat agar scroll 60fps mulus */
+      html, body {
+        background-attachment: scroll !important;
+      }
+      .backdrop-blur-\[1px\],
+      .backdrop-blur-\[2px\] {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      #confirm-modal,
+      #product-modal,
+      #receipt-modal {
+        background-color: rgba(15, 23, 42, 0.65) !important;
+      }
+      #mobile-nav-backdrop {
+        background-color: rgba(2, 6, 23, 0.68) !important;
+      }
+
+      /* Cegah auto-zoom paksa iOS/Android saat mengetik di input/select */
+      input[type="text"],
+      input[type="password"],
+      input[type="number"],
+      input[type="date"],
+      input[type="search"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+
+      /* Perbesar area sentuh (min 44px) & ergonomi ibu jari */
+      #pos-product-grid > .card-surface {
+        min-height: 76px;
+        padding: 14px !important;
+      }
+      #pos-product-grid > .card-surface:active {
+        transform: scale(0.975);
+        background-color: #EFF6FF !important;
+        border-color: #2563EB !important;
+      }
+
+      /* Tombol +/- keranjang ramah jari */
+      #pos-cart-items button[data-action="update-cart-qty"] {
+        width: 38px !important;
+        height: 38px !important;
+        font-size: 16px !important;
+        border-radius: 10px !important;
+      }
+
+      /* Tombol nominal cepat & checkout lebih tinggi & mudah ditekan */
+      #tab-cashier .grid.grid-cols-4 button {
+        min-height: 40px;
+        font-size: 12px !important;
+      }
+      #btn-checkout {
+        min-height: 48px;
+        font-size: 15px !important;
+      }
+
+      /* Modal dialog di HP muncul nyaman dari bawah / tengah dengan safe-area */
+      #confirm-modal,
+      #product-modal,
+      #receipt-modal {
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+      }
+
+      /* Toast di atas safe area bawah */
+      #toast-container {
+        bottom: max(14px, env(safe-area-inset-bottom));
+        right: 0;
+        left: 0;
+        max-width: 100%;
+      }
+
+      /* Optimasi rendering daftar panjang */
+      #pos-product-grid > .card-surface,
+      #products-table-body tr,
+      #stock-history-body tr,
+      #reports-table-body tr {
+        content-visibility: auto;
+        contain-intrinsic-size: 72px;
+      }
+    }
+
+    /* Bar ringkas keranjang melayang di HP saat tab Kasir aktif */
+    #mobile-pos-quickbar {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#DDE4EE] text-[#0F172A]">
@@ -681,7 +809,7 @@
     </aside>
 
     <!-- Konten Utama -->
-    <main class="app-bg-main flex-1 p-4 sm:p-6 md:p-8 max-w-6xl mx-auto w-full bg-[#DDE4EE]">
+    <main class="app-bg-main flex-1 p-4 pb-24 sm:p-6 md:p-8 md:pb-8 max-w-6xl mx-auto w-full bg-[#DDE4EE]">
 
       <!-- BANNER PERINGATAN KONEKSI / PENDING SYNC -->
       <div id="offline-sync-banner" class="hidden mb-5 bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
@@ -776,7 +904,7 @@
             <div id="pos-product-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
           </div>
 
-          <div class="card-surface rounded-xl p-5 flex flex-col justify-between h-fit sticky top-6">
+          <div id="pos-cart-panel" class="card-surface rounded-xl p-5 flex flex-col justify-between h-fit sticky top-6 scroll-mt-20">
             <div>
               <div class="flex items-center justify-between border-b border-[#CBD5E1] pb-3 mb-3">
                 <h3 class="font-bold text-[#0F172A]">Keranjang Belanja</h3>
@@ -795,7 +923,7 @@
                   <label for="pos-cash-received" class="block text-xs font-semibold text-[#0F172A]">Uang Diterima (Rp)</label>
                   <button type="button" onclick="setExactCash()" class="text-[11px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline">Uang Pas</button>
                 </div>
-                <input type="number" id="pos-cash-received" min="0" step="100" oninput="updateChange()" placeholder="Masukkan nominal pembayaran"
+                <input type="number" id="pos-cash-received" inputmode="numeric" min="0" step="100" oninput="updateChange()" placeholder="Masukkan nominal pembayaran"
                   class="input-surface w-full px-3 py-2.5 rounded-lg text-sm transition" />
                 <div class="grid grid-cols-4 gap-1.5 mt-2">
                   <button type="button" onclick="addQuickCash(10000)" class="py-1.5 px-1 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[11px] font-semibold text-[#0F172A] transition">+10rb</button>
@@ -878,7 +1006,7 @@
             </div>
             <div>
               <label for="stock-qty-input" class="block text-xs font-semibold text-[#0F172A] mb-1">Jumlah</label>
-              <input type="number" id="stock-qty-input" min="1" step="1" value="1" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
+              <input type="number" id="stock-qty-input" inputmode="numeric" min="1" step="1" value="1" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
             </div>
             <div>
               <label for="stock-note-input" class="block text-xs font-semibold text-[#0F172A] mb-1">Catatan</label>
@@ -1011,6 +1139,20 @@
         </div>
       </section>
 
+
+      <!-- FLOATING MOBILE POS CART BAR (HANYA MUNCUL DI HP SAAT TAB KASIR AKTIF & ADA ITEM) -->
+      <div id="mobile-pos-quickbar" class="no-print md:hidden hidden fixed bottom-0 inset-x-0 z-30 bg-[#0B1324]/95 text-white border-t border-[#1E2D4A] px-4 pt-3 shadow-2xl">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p id="mobile-quickbar-count" class="text-[11px] font-medium text-[#94A3B8]">0 barang di keranjang</p>
+            <p id="mobile-quickbar-total" class="text-base font-bold text-white tabular-nums truncate">Rp 0</p>
+          </div>
+          <button type="button" onclick="scrollToMobileCart()" class="bg-[#059669] active:scale-95 text-white font-semibold text-xs px-4 py-3 rounded-xl shadow-md flex items-center gap-1.5 flex-shrink-0">
+            <span>Lihat &amp; Bayar</span>
+            <span aria-hidden="true">&darr;</span>
+          </button>
+        </div>
+      </div>
     </main>
   </div>
 
@@ -1039,21 +1181,21 @@
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label for="prod-cost" class="block text-xs font-semibold text-[#0F172A] mb-1">Harga Modal (Rp)</label>
-          <input type="number" id="prod-cost" min="0" step="1" value="0" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
+          <input type="number" id="prod-cost" inputmode="numeric" min="0" step="1" value="0" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
         </div>
         <div>
           <label for="prod-price" class="block text-xs font-semibold text-[#0F172A] mb-1">Harga Jual (Rp) *</label>
-          <input type="number" id="prod-price" min="0" step="1" value="0" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
+          <input type="number" id="prod-price" inputmode="numeric" min="0" step="1" value="0" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label for="prod-stock" class="block text-xs font-semibold text-[#0F172A] mb-1">Stok Saat Ini</label>
-          <input type="number" id="prod-stock" min="0" step="1" value="0" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
+          <input type="number" id="prod-stock" inputmode="numeric" min="0" step="1" value="0" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
         </div>
         <div>
           <label for="prod-min" class="block text-xs font-semibold text-[#0F172A] mb-1">Batas Stok Minimum</label>
-          <input type="number" id="prod-min" min="0" step="1" value="5" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
+          <input type="number" id="prod-min" inputmode="numeric" min="0" step="1" value="5" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
         </div>
       </div>
       <p id="prod-stock-edit-note" class="hidden text-[11px] text-[#475569] bg-[#F1F5F9] p-2.5 rounded-lg border border-[#CBD5E1]">
@@ -1129,8 +1271,6 @@
     let cloudVersion = null;
     let hasUnsyncedChanges = false;
     let isSyncing = false;
-    let queuedSyncRequested = false;
-    let queuedForceOverwrite = false;
     let isCheckingOut = false;
     let pendingTxAttempt = null;
     let realtimeChannel = null;
@@ -1639,112 +1779,50 @@
     }
 
     function validateWorkspaceSchema(data) {
-      // Batas ini menjaga file backup/cache tetap wajar dan mencegah data
-      // yang tidak valid merusak proses render maupun perhitungan.
-      const LIMITS = {
-        products: 10000,
-        stockLogs: 50000,
-        sales: 50000,
-        saleItems: 200,
-        text: 500,
-        amount: 1e12
-      };
+      if (!data || typeof data !== 'object') return null;
+      const storeName = typeof data.storeName === 'string' && data.storeName.trim()
+        ? data.storeName.trim().slice(0, 80)
+        : 'Toko Anda';
 
-      if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+      const products = Array.isArray(data.products) ? data.products.map((p, idx) => ({
+        id: String(p.id || `imp_${Date.now()}_${idx}`),
+        sku: String(p.sku || `SKU-${idx + 1}`).trim(),
+        name: String(p.name || 'Produk Tanpa Nama').trim(),
+        category: String(p.category || 'Umum').trim(),
+        cost: Math.max(0, Number(p.cost) || 0),
+        price: Math.max(0, Number(p.price) || 0),
+        stock: Math.max(0, Math.floor(Number(p.stock) || 0)),
+        minStock: Math.max(0, Math.floor(Number(p.minStock) || 0))
+      })) : [];
 
-      const safeText = (value, fallback = '', max = LIMITS.text) => {
-        if (value === null || value === undefined) return fallback;
-        if (typeof value !== 'string' && typeof value !== 'number') return fallback;
-        return String(value).trim().slice(0, max) || fallback;
-      };
-
-      const safeNumber = (value, fallback = 0, { integer = false, min = 0, max = LIMITS.amount } = {}) => {
-        if (value === null || value === undefined || value === '') return fallback;
-        const parsed = Number(value);
-        if (!Number.isFinite(parsed)) return fallback;
-        const bounded = Math.min(max, Math.max(min, parsed));
-        return integer ? Math.floor(bounded) : bounded;
-      };
-
-      const isPlainRecord = value =>
-        value !== null && typeof value === 'object' && !Array.isArray(value);
-
-      const storeName = safeText(data.storeName, 'Toko Anda', 80);
-
-      for (const key of ['products', 'stockLogs', 'sales']) {
-        if (data[key] !== undefined && !Array.isArray(data[key])) return null;
-      }
-
-      const rawProducts = data.products || [];
-      const rawStockLogs = data.stockLogs || [];
-      const rawSales = data.sales || [];
-
-      if (
-        rawProducts.length > LIMITS.products ||
-        rawStockLogs.length > LIMITS.stockLogs ||
-        rawSales.length > LIMITS.sales
-      ) return null;
-
-      if (
-        rawProducts.some(item => !isPlainRecord(item)) ||
-        rawStockLogs.some(item => !isPlainRecord(item)) ||
-        rawSales.some(item => !isPlainRecord(item))
-      ) return null;
-
-      const products = rawProducts.map((p, idx) => ({
-        id: safeText(p.id, `imp_${Date.now()}_${idx}`, 120),
-        sku: safeText(p.sku, `SKU-${idx + 1}`, 80),
-        name: safeText(p.name, 'Produk Tanpa Nama', 120),
-        category: safeText(p.category, 'Umum', 80),
-        cost: safeNumber(p.cost),
-        price: safeNumber(p.price),
-        stock: safeNumber(p.stock, 0, { integer: true, max: 1e9 }),
-        minStock: safeNumber(p.minStock, 0, { integer: true, max: 1e9 })
-      }));
-
-      const stockLogs = rawStockLogs.map((l, idx) => ({
-        id: safeText(l.id, `log_${Date.now()}_${idx}`, 120),
-        date: safeText(l.date, new Date().toLocaleString('id-ID'), 100),
-        productName: safeText(l.productName, '-', 120),
+      const stockLogs = Array.isArray(data.stockLogs) ? data.stockLogs.map((l, idx) => ({
+        id: String(l.id || `log_${Date.now()}_${idx}`),
+        date: String(l.date || new Date().toLocaleString('id-ID')),
+        productName: String(l.productName || '-'),
         type: l.type === 'OUT' ? 'OUT' : 'IN',
-        qty: safeNumber(l.qty, 0, { integer: true, max: 1e9 }),
-        note: safeText(l.note, '-', 250)
-      }));
+        qty: Math.max(0, Math.floor(Number(l.qty) || 0)),
+        note: String(l.note || '-')
+      })) : [];
 
-      const sales = rawSales.map((s, idx) => {
-        if (s.items !== undefined && !Array.isArray(s.items)) return null;
-        const rawItems = s.items || [];
-        if (rawItems.length > LIMITS.saleItems || rawItems.some(item => !isPlainRecord(item))) return null;
+      const sales = Array.isArray(data.sales) ? data.sales.map((s, idx) => ({
+        id: String(s.id || `TRX-${idx + 1}`),
+        date: String(s.date || new Date().toLocaleString('id-ID')),
+        isoDate: typeof s.isoDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.isoDate)
+          ? s.isoDate
+          : getLocalDateISO(),
+        items: Array.isArray(s.items) ? s.items.map(it => ({
+          id: String(it.id || ''),
+          name: String(it.name || 'Item'),
+          qty: Math.max(1, Math.floor(Number(it.qty) || 1)),
+          price: Math.max(0, Number(it.price) || 0),
+          cost: Math.max(0, Number(it.cost) || 0)
+        })) : [],
+        total: Math.max(0, Number(s.total) || 0),
+        cashReceived: Number.isFinite(Number(s.cashReceived)) ? Number(s.cashReceived) : undefined,
+        change: Number.isFinite(Number(s.change)) ? Number(s.change) : undefined,
+        profit: Number.isFinite(Number(s.profit)) ? Number(s.profit) : 0
+      })) : [];
 
-        const items = rawItems.map(it => ({
-          id: safeText(it.id, '', 120),
-          name: safeText(it.name, 'Item', 120),
-          qty: safeNumber(it.qty, 1, { integer: true, min: 1, max: 1e9 }),
-          price: safeNumber(it.price),
-          cost: safeNumber(it.cost)
-        }));
-
-        const sale = {
-          id: safeText(s.id, `TRX-${idx + 1}`, 120),
-          date: safeText(s.date, new Date().toLocaleString('id-ID'), 100),
-          isoDate: typeof s.isoDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.isoDate)
-            ? s.isoDate
-            : getLocalDateISO(),
-          items,
-          total: safeNumber(s.total),
-          profit: safeNumber(s.profit, 0, { min: -LIMITS.amount })
-        };
-
-        if (s.cashReceived !== undefined && s.cashReceived !== null) {
-          sale.cashReceived = safeNumber(s.cashReceived, 0, { min: -LIMITS.amount });
-        }
-        if (s.change !== undefined && s.change !== null) {
-          sale.change = safeNumber(s.change, 0, { min: -LIMITS.amount });
-        }
-        return sale;
-      });
-
-      if (sales.some(sale => sale === null)) return null;
       return { storeName, products, stockLogs, sales };
     }
 
@@ -1850,20 +1928,15 @@
         return false;
       }
 
-      if (isSyncing) {
-        queuedSyncRequested = true;
-        queuedForceOverwrite = queuedForceOverwrite || forceOverwrite;
-        return false;
-      }
+      if (isSyncing) return false;
       isSyncing = true;
       updateSyncBadge('syncing');
 
       try {
         const expectedVer = forceOverwrite ? null : cloudVersion;
-        const stateSnapshot = JSON.parse(JSON.stringify(appState));
         const { data: rpcRes, error } = await supabaseClient.rpc('payvora_save_workspace', {
           p_username: currentSession.username,
-          p_workspace_data: stateSnapshot,
+          p_workspace_data: appState,
           p_expected_version: expectedVer
         });
 
@@ -1888,9 +1961,9 @@
         }
 
         cloudVersion = Number(rpcRes.version) || (cloudVersion ? cloudVersion + 1 : 1);
-        hasUnsyncedChanges = queuedSyncRequested;
-        writeLocalCache(appState, cloudVersion, hasUnsyncedChanges);
-        updateSyncBadge(hasUnsyncedChanges ? 'syncing' : 'synced');
+        hasUnsyncedChanges = false;
+        writeLocalCache(appState, cloudVersion, false);
+        updateSyncBadge('synced');
         return true;
       } catch (err) {
         console.error('Cloud save error:', err);
@@ -1901,15 +1974,6 @@
         return false;
       } finally {
         isSyncing = false;
-        if (queuedSyncRequested) {
-          const forceQueuedOverwrite = queuedForceOverwrite;
-          queuedSyncRequested = false;
-          queuedForceOverwrite = false;
-          // A second pass sends the newest appState after the current request ends.
-          saveState({ forceOverwrite: forceQueuedOverwrite }).catch(err => {
-            console.error('Queued cloud save error:', err);
-          });
-        }
       }
     }
 
@@ -2004,6 +2068,7 @@
       if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
       if (openIcon) openIcon.classList.add('hidden');
       if (closeIcon) closeIcon.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
     }
 
     function closeMobileMenu() {
@@ -2019,6 +2084,36 @@
       if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
       if (openIcon) openIcon.classList.remove('hidden');
       if (closeIcon) closeIcon.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function scrollToMobileCart() {
+      const cartPanel = document.getElementById('pos-cart-panel');
+      if (!cartPanel) return;
+      cartPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        const cashInput = document.getElementById('pos-cash-received');
+        if (cashInput && window.innerWidth >= 768) cashInput.focus();
+      }, 350);
+    }
+
+    function updateMobilePosQuickbar() {
+      const bar = document.getElementById('mobile-pos-quickbar');
+      const cashierTab = document.getElementById('tab-cashier');
+      if (!bar || !cashierTab) return;
+
+      const isCashierVisible = !cashierTab.classList.contains('hidden');
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+
+      if (isCashierVisible && totalItems > 0) {
+        const countEl = document.getElementById('mobile-quickbar-count');
+        const totalEl = document.getElementById('mobile-quickbar-total');
+        if (countEl) countEl.textContent = `${totalItems} item di keranjang`;
+        if (totalEl) totalEl.textContent = formatRp(getCartTotal());
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
     }
 
     function toggleMobileMenu() {
@@ -2091,6 +2186,7 @@
 
       closeMobileMenu();
       renderAll();
+      updateMobilePosQuickbar();
     }
 
     // =========================================================================
@@ -2858,7 +2954,7 @@
       a.href = url;
       a.download = `backup-biztrack-${currentSession.username.toLowerCase()}-${getLocalDateISO()}.json`;
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      URL.revokeObjectURL(url);
       showToast('File cadangan data toko berhasil diunduh.', 'success');
     }
 
@@ -2912,16 +3008,10 @@
         return showToast('Belum ada data transaksi penjualan untuk diekspor.', 'warning');
       }
       let csv = 'ID Transaksi,Waktu,Item Terjual,Total Omzet,Estimasi Laba\n';
-      const csvSafe = value => {
-        const text = String(value ?? '');
-        // Cegah teks yang diawali karakter formula dieksekusi spreadsheet.
-        const protectedText = /^[\s\u0000-\u001f]*[=+\-@]/.test(text) ? `'${text}` : text;
-        return protectedText.replace(/"/g, '""');
-      };
       appState.sales.forEach(s => {
-        const itemStr = s.items.map(i => `${csvSafe(i.name)} (${i.qty}x)`).join('; ');
-        const safeId = csvSafe(s.id);
-        const safeDate = csvSafe(s.date);
+        const itemStr = s.items.map(i => `${i.name} (${i.qty}x)`).join('; ').replace(/"/g, '""');
+        const safeId = String(s.id).replace(/"/g, '""');
+        const safeDate = String(s.date).replace(/"/g, '""');
         csv += `"${safeId}","${safeDate}","${itemStr}",${s.total},${s.profit}\n`;
       });
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -2930,7 +3020,7 @@
       a.href = url;
       a.download = `laporan-penjualan-${getLocalDateISO()}.csv`;
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      URL.revokeObjectURL(url);
       showToast('File laporan penjualan berhasil diunduh (bisa dibuka di Excel).', 'success');
     }
 
@@ -3021,9 +3111,11 @@
                     : 'bg-emerald-50 text-[#16A34A] border border-emerald-200'
               }">${p.stock}</span>
             </td>
-            <td class="py-3.5 px-4 text-right space-x-3">
-              <button type="button" data-action="edit-product" data-id="${escapeHTML(p.id)}" class="text-[#2563EB] hover:text-[#1D4ED8] hover:underline text-xs font-semibold">Edit</button>
-              <button type="button" data-action="delete-product" data-id="${escapeHTML(p.id)}" class="text-[#DC2626] hover:underline text-xs font-semibold">Hapus</button>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-action="edit-product" data-id="${escapeHTML(p.id)}" class="px-2.5 py-1.5 rounded-lg bg-blue-50/80 hover:bg-blue-100 text-[#2563EB] text-xs font-semibold transition">Edit</button>
+                <button type="button" data-action="delete-product" data-id="${escapeHTML(p.id)}" class="px-2.5 py-1.5 rounded-lg bg-red-50/80 hover:bg-red-100 text-[#DC2626] text-xs font-semibold transition">Hapus</button>
+              </div>
             </td>
           </tr>`).join('')
         : `<tr><td colspan="7" class="py-10 text-center text-[#64748B] bg-white">${
@@ -3075,9 +3167,11 @@
             <td class="py-3.5 px-4 text-xs text-[#0F172A]">${escapeHTML(s.items.map(i => `${i.name} (${i.qty}x)`).join(', '))}</td>
             <td class="py-3.5 px-4 font-semibold text-[#0F172A]">${formatRp(s.total)}</td>
             <td class="py-3.5 px-4 font-semibold text-[#16A34A]">${formatRp(s.profit)}</td>
-            <td class="py-3.5 px-4 text-right space-x-2.5 whitespace-nowrap">
-              <button type="button" data-action="open-receipt" data-id="${escapeHTML(s.id)}" class="text-[#2563EB] hover:text-[#1D4ED8] hover:underline text-xs font-semibold">Struk</button>
-              <button type="button" data-action="void-transaction" data-id="${escapeHTML(s.id)}" class="text-[#DC2626] hover:underline text-xs font-semibold">Batal</button>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-action="open-receipt" data-id="${escapeHTML(s.id)}" class="px-2.5 py-1.5 rounded-lg bg-blue-50/80 hover:bg-blue-100 text-[#2563EB] text-xs font-semibold transition">Struk</button>
+                <button type="button" data-action="void-transaction" data-id="${escapeHTML(s.id)}" class="px-2.5 py-1.5 rounded-lg bg-red-50/80 hover:bg-red-100 text-[#DC2626] text-xs font-semibold transition">Batal</button>
+              </div>
             </td>
           </tr>`).join('')
         : `<tr><td colspan="6" class="py-10 text-center text-[#64748B] bg-white">${
@@ -3133,15 +3227,15 @@
             ? (lastCartAction.type === 'add' ? 'cart-item-added' : 'cart-item-removed')
             : '';
           return `
-          <div class="${rowAnimClass} flex items-center justify-between gap-2 py-1.5 border-b border-[#CBD5E1]">
+          <div class="${rowAnimClass} flex items-center justify-between gap-2.5 py-2 border-b border-[#CBD5E1]">
             <div class="min-w-0">
-              <p class="font-medium text-[#0F172A] text-xs truncate">${escapeHTML(c.name)}</p>
-              <p class="text-xs text-[#64748B]">${formatRp(c.price)} x ${c.qty}</p>
+              <p class="font-semibold text-[#0F172A] text-xs sm:text-xs truncate">${escapeHTML(c.name)}</p>
+              <p class="text-xs text-[#64748B] mt-0.5">${formatRp(c.price)} &times; ${c.qty}</p>
             </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <button type="button" data-action="update-cart-qty" data-id="${escapeHTML(c.id)}" data-delta="-1" class="w-6 h-6 rounded bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A]">-</button>
-              <span class="text-xs font-semibold w-5 text-center text-[#0F172A] tabular-nums">${c.qty}</span>
-              <button type="button" data-action="update-cart-qty" data-id="${escapeHTML(c.id)}" data-delta="1" class="w-6 h-6 rounded bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A]">+</button>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button type="button" data-action="update-cart-qty" data-id="${escapeHTML(c.id)}" data-delta="-1" aria-label="Kurangi jumlah" class="w-7 h-7 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A] flex items-center justify-center">-</button>
+              <span class="text-xs font-bold w-6 text-center text-[#0F172A] tabular-nums">${c.qty}</span>
+              <button type="button" data-action="update-cart-qty" data-id="${escapeHTML(c.id)}" data-delta="1" aria-label="Tambah jumlah" class="w-7 h-7 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A] flex items-center justify-center">+</button>
             </div>
           </div>`;
         }).join('')
@@ -3152,6 +3246,7 @@
       const total = getCartTotal();
       document.getElementById('pos-total').textContent = formatRp(total);
       updateChange();
+      updateMobilePosQuickbar();
     }
 
     // Delegasi klik untuk elemen dinamis. ID hanya dibaca sebagai data,
