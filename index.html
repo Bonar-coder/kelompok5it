@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StockBiz – Manajemen Stok & Kasir</title>
+  <title>Payvora – Manajemen Stok & Kasir</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -119,9 +119,9 @@
     <div class="w-full max-w-md space-y-6">
       <div class="text-center space-y-2">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#2563EB] text-white font-bold text-2xl shadow-sm">
-          S
+          P
         </div>
-        <h1 class="text-2xl font-bold text-[#0F172A] tracking-tight">StockBiz</h1>
+        <h1 class="text-2xl font-bold text-[#0F172A] tracking-tight">Payvora</h1>
         <p class="text-sm text-[#64748B]">Manajemen Inventaris & Kasir Cloud Multiuser</p>
       </div>
 
@@ -204,13 +204,13 @@
       <div>
         <div class="p-5 border-b border-[#CBD5E1] flex items-center justify-between bg-[#E2E8F0]">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-bold text-lg flex-shrink-0 shadow-sm">S</div>
+            <div class="w-8 h-8 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-bold text-lg flex-shrink-0 shadow-sm">P</div>
             <div class="min-w-0">
-              <h1 class="font-bold text-[#0F172A] leading-tight truncate">StockBiz</h1>
+              <h1 class="font-bold text-[#0F172A] leading-tight truncate">Payvora</h1>
               <p id="sidebar-store-name" class="text-xs text-[#475569] truncate font-medium">Toko Anda</p>
             </div>
           </div>
-          <span id="sync-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#16A34A] border border-[#CBD5E1] flex-shrink-0">Cloud</span>
+          <span id="sync-status-badge" title="Status sinkronisasi cloud" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#16A34A] border border-[#CBD5E1] flex-shrink-0">Cloud</span>
         </div>
 
         <nav class="p-3 flex md:flex-col gap-1.5 overflow-x-auto">
@@ -255,6 +255,17 @@
 
     <!-- Konten Utama -->
     <main class="app-bg-main flex-1 p-4 sm:p-6 md:p-8 max-w-6xl mx-auto w-full bg-[#F1F5F9]">
+
+      <!-- BANNER PERINGATAN KONEKSI / PENDING SYNC -->
+      <div id="offline-sync-banner" class="hidden mb-5 bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="text-xs text-[#0F172A]">
+          <span class="font-bold text-[#F59E0B]">Perubahan Belum Tersinkron ke Cloud:</span>
+          <span id="offline-sync-reason">Data tersimpan aman di perangkat lokal dan menunggu sinkronisasi ke server.</span>
+        </div>
+        <button type="button" onclick="retryCloudSync()" id="btn-retry-sync" class="bg-white hover:bg-amber-100 text-[#0F172A] border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          Coba Sinkron Ulang
+        </button>
+      </div>
 
       <!-- 1. DASHBOARD -->
       <section id="tab-dashboard" class="tab-content space-y-6">
@@ -365,7 +376,7 @@
                 <span id="pos-change" class="font-bold text-[#16A34A]">Rp 0</span>
               </div>
               <p id="pos-payment-hint" class="hidden text-xs text-[#DC2626] bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5 font-medium"></p>
-              <button type="button" onclick="checkout()" class="btn-primary w-full font-semibold py-2.5 rounded-lg text-sm shadow-sm transition">
+              <button type="button" id="btn-checkout" onclick="checkout()" class="btn-primary w-full font-semibold py-2.5 rounded-lg text-sm shadow-sm transition">
                 Selesaikan Transaksi
               </button>
             </div>
@@ -504,7 +515,7 @@
 
           <div class="card-surface p-6 rounded-xl space-y-4">
             <h3 class="font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-3">Sinkronisasi Cloud & Cadangan (Backup)</h3>
-            <p class="text-xs text-[#64748B] leading-relaxed">Akun terdaftar otomatis tersimpan ke server Supabase. Gunakan tombol di bawah untuk memuat ulang data cloud atau ekspor JSON.</p>
+            <p class="text-xs text-[#64748B] leading-relaxed">Akun terdaftar otomatis tersimpan ke server Supabase secara real-time. Gunakan tombol di bawah untuk memuat ulang data cloud atau ekspor JSON.</p>
             <div class="flex flex-wrap gap-2.5 pt-1">
               <button type="button" onclick="manualCloudPull()" id="btn-manual-sync" class="bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
                 Tarik Data Terbaru dari Cloud
@@ -592,12 +603,21 @@
     const SUPABASE_KEY = 'sb_publishable_qjoCvB3fxylbvGo0tp0t3g_foIJb4rY';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const ACTIVE_SESSION_KEY = 'stockbiz_active_session_v2';
-    const USER_DATA_PREFIX = 'stockbiz_workspace_data_v2_';
+    const WORKSPACE_TABLE = 'stockbiz_workspaces';
+    const ACTIVE_SESSION_KEY = 'payvora_active_session_v2';
+    const USER_DATA_PREFIX = 'payvora_workspace_data_v2_';
 
     let currentSession = null; // { type: 'user' | 'guest', username: string, storageId: string }
     let appState = getDefaultWorkspaceState();
     let cart = [];
+
+    // State kontrol sinkronisasi & konkurensi
+    let cloudVersion = null;
+    let hasUnsyncedChanges = false;
+    let isSyncing = false;
+    let isCheckingOut = false;
+    let pendingTxAttempt = null; // Menyimpan ID transaksi aktif untuk retry idempoten jika timeout
+    let realtimeChannel = null;
 
     function getDefaultWorkspaceState(storeLabel = 'Toko Anda') {
       return {
@@ -609,26 +629,36 @@
     }
 
     function usernameToInternalEmail(username) {
-      return `${username.toLowerCase().trim()}@stockbiz.local`;
+      return `${username.toLowerCase().trim()}@payvora.local`;
     }
 
-    function updateSyncBadge(status) {
+    function updateSyncBadge(status, reasonText = '') {
       const badge = document.getElementById('sync-status-badge');
+      const banner = document.getElementById('offline-sync-banner');
+      const reasonEl = document.getElementById('offline-sync-reason');
       if (!badge) return;
+
       if (currentSession && currentSession.type === 'guest') {
         badge.textContent = 'Lokal';
         badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#64748B] border border-[#CBD5E1] flex-shrink-0';
+        if (banner) banner.classList.add('hidden');
         return;
       }
+
       if (status === 'syncing') {
-        badge.textContent = 'Sync...';
+        badge.textContent = 'Menyinkronkan...';
         badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-[#F59E0B] border border-amber-200 flex-shrink-0';
       } else if (status === 'error') {
-        badge.textContent = 'Offline';
+        badge.textContent = 'Gagal Sync';
         badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-[#DC2626] border border-red-200 flex-shrink-0';
+        if (banner) {
+          banner.classList.remove('hidden');
+          if (reasonEl && reasonText) reasonEl.textContent = reasonText;
+        }
       } else {
-        badge.textContent = 'Cloud ✓';
+        badge.textContent = 'Tersinkron ✓';
         badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-[#16A34A] border border-emerald-200 flex-shrink-0';
+        if (banner && !hasUnsyncedChanges) banner.classList.add('hidden');
       }
     }
 
@@ -657,6 +687,20 @@
       return 'Rp ' + clean.toLocaleString('id-ID');
     }
 
+    function generateUniqueTxId() {
+      const now = new Date();
+      const y = String(now.getFullYear()).slice(-2);
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const rand = (window.crypto && window.crypto.getRandomValues)
+        ? Array.from(window.crypto.getRandomValues(new Uint8Array(4)))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('')
+            .toUpperCase()
+        : Math.random().toString(36).substring(2, 10).toUpperCase();
+      return `TRX-${y}${m}${d}-${rand}`;
+    }
+
     // =========================================================================
     // 3. CUSTOM UI FEEDBACK (TOAST & CONFIRMATION MODAL)
     // =========================================================================
@@ -682,7 +726,7 @@
       container.appendChild(toast);
       setTimeout(() => {
         if (toast.parentNode) toast.remove();
-      }, 4000);
+      }, 4500);
     }
 
     function showConfirmDialog({ title, message, confirmLabel = 'Ya, Lanjutkan', danger = false }) {
@@ -804,13 +848,21 @@
           return showAuthFeedback('Pendaftaran gagal diproses oleh server.');
         }
 
+        // Inisialisasi workspace awal via RPC tervalidasi auth.uid()
         const initialWorkspace = getDefaultWorkspaceState(`Toko ${rawUsername}`);
-        await supabaseClient.from('stockbiz_workspaces').upsert({
-          user_id: data.user.id,
-          username: rawUsername,
-          workspace_data: initialWorkspace,
-          updated_at: new Date().toISOString()
+        const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('payvora_save_workspace', {
+          p_username: rawUsername,
+          p_workspace_data: initialWorkspace,
+          p_expected_version: null
         });
+
+        if (rpcErr || !rpcRes || !rpcRes.ok) {
+          await supabaseClient.auth.signOut().catch(() => {});
+          return showAuthFeedback(
+            'Akun dibuat, tetapi gagal menyiapkan workspace cloud: ' +
+            (rpcErr?.message || rpcRes?.message || 'Periksa kebijakan RLS/RPC di Supabase.')
+          );
+        }
 
         document.getElementById('reg-username').value = '';
         document.getElementById('reg-password').value = '';
@@ -887,6 +939,9 @@
       currentSession = sessionObj;
       localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(sessionObj));
       cart = [];
+      cloudVersion = null;
+      hasUnsyncedChanges = false;
+      pendingTxAttempt = null;
 
       document.getElementById('active-user-label').textContent = sessionObj.username;
       document.getElementById('active-user-role').textContent = sessionObj.type === 'guest' ? 'Sesi Guest (Lokal)' : 'Akun Cloud Supabase';
@@ -896,18 +951,25 @@
       document.getElementById('app-workspace').classList.remove('hidden');
       document.getElementById('app-workspace').classList.add('flex');
 
-      await loadState();
+      await loadState({ showErrorToast: true });
+      setupRealtimeSubscription();
       switchTab('dashboard');
     }
 
     async function handleLogout() {
+      const msg = hasUnsyncedChanges
+        ? 'Masih ada perubahan lokal yang belum tersinkron ke cloud. Jika Anda keluar sekarang, perubahan tersebut hanya tersimpan di browser ini.'
+        : 'Data Anda sudah tersimpan aman dan dapat diakses kembali saat login ulang.';
+
       const confirmed = await showConfirmDialog({
         title: 'Keluar dari Sesi Aktif?',
-        message: 'Data Anda sudah tersimpan aman dan dapat diakses kembali saat login ulang.',
+        message: msg,
         confirmLabel: 'Keluar',
-        danger: false
+        danger: hasUnsyncedChanges
       });
       if (!confirmed) return;
+
+      teardownRealtimeSubscription();
 
       if (currentSession && currentSession.type === 'user') {
         await supabaseClient.auth.signOut().catch(() => {});
@@ -917,7 +979,11 @@
       currentSession = null;
       appState = getDefaultWorkspaceState();
       cart = [];
+      cloudVersion = null;
+      hasUnsyncedChanges = false;
+      pendingTxAttempt = null;
 
+      document.getElementById('offline-sync-banner').classList.add('hidden');
       document.getElementById('pos-search').value = '';
       document.getElementById('pos-cash-received').value = '';
       document.getElementById('app-workspace').classList.add('hidden');
@@ -928,11 +994,112 @@
     }
 
     // =========================================================================
-    // 5. CLOUD & LOCAL WORKSPACE PERSISTENCE (LOAD & SAVE)
+    // 5. REALTIME CROSS-DEVICE SYNC & OPTIMISTIC CONCURRENCY CONTROL
     // =========================================================================
+    function setupRealtimeSubscription() {
+      teardownRealtimeSubscription();
+      if (!currentSession || currentSession.type !== 'user') return;
+
+      realtimeChannel = supabaseClient
+        .channel(`payvora-ws-${currentSession.storageId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: WORKSPACE_TABLE,
+            filter: `user_id=eq.${currentSession.storageId}`
+          },
+          (payload) => {
+            if (!payload || !payload.new || !payload.new.workspace_data) return;
+            const incomingVersion = Number(payload.new.version);
+
+            // Abaikan event pantulan dari penyimpanan perangkat ini sendiri
+            if (cloudVersion !== null && Number.isFinite(incomingVersion) && incomingVersion <= cloudVersion) {
+              return;
+            }
+
+            if (hasUnsyncedChanges) {
+              showToast('Perangkat lain memperbarui data saat perangkat ini masih offline. Klik "Tarik Data Terbaru" atau "Coba Sinkron Ulang".', 'warning');
+              return;
+            }
+
+            const validated = validateWorkspaceSchema(payload.new.workspace_data);
+            if (validated) {
+              appState = validated;
+              cloudVersion = Number.isFinite(incomingVersion) ? incomingVersion : cloudVersion;
+              writeLocalCache(appState, cloudVersion, false);
+              reconcileCartWithLiveProducts();
+              renderAll();
+              updateSyncBadge('synced');
+              showToast('Data diperbarui otomatis dari perangkat lain.', 'info');
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    function teardownRealtimeSubscription() {
+      if (realtimeChannel) {
+        supabaseClient.removeChannel(realtimeChannel).catch(() => {});
+        realtimeChannel = null;
+      }
+    }
+
+    function reconcileCartWithLiveProducts() {
+      cart = cart.reduce((acc, item) => {
+        const liveProd = appState.products.find(p => p.id === item.id);
+        if (!liveProd || liveProd.stock <= 0) return acc;
+        acc.push({
+          ...item,
+          name: liveProd.name,
+          price: liveProd.price,
+          cost: liveProd.cost,
+          qty: Math.min(item.qty, liveProd.stock)
+        });
+        return acc;
+      }, []);
+    }
+
     function getActiveStorageKey() {
       if (!currentSession || !currentSession.storageId) return null;
       return USER_DATA_PREFIX + currentSession.storageId;
+    }
+
+    function writeLocalCache(workspaceData, versionNum, dirtyFlag) {
+      const key = getActiveStorageKey();
+      if (!key) return;
+      const envelope = {
+        __payvoraMeta: true,
+        version: versionNum,
+        dirty: Boolean(dirtyFlag),
+        savedAt: new Date().toISOString(),
+        data: workspaceData
+      };
+      localStorage.setItem(key, JSON.stringify(envelope));
+    }
+
+    function readLocalCache() {
+      const key = getActiveStorageKey();
+      if (!key) return null;
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.__payvoraMeta && parsed.data) {
+          const validated = validateWorkspaceSchema(parsed.data);
+          return validated ? {
+            data: validated,
+            version: Number.isFinite(Number(parsed.version)) ? Number(parsed.version) : null,
+            dirty: Boolean(parsed.dirty)
+          } : null;
+        }
+        // Kompatibilitas dengan cache versi lama sebelum __payvoraMeta
+        const legacyValidated = validateWorkspaceSchema(parsed);
+        return legacyValidated ? { data: legacyValidated, version: null, dirty: false } : null;
+      } catch {
+        return null;
+      }
     }
 
     function validateWorkspaceSchema(data) {
@@ -975,100 +1142,184 @@
           cost: Math.max(0, Number(it.cost) || 0)
         })) : [],
         total: Math.max(0, Number(s.total) || 0),
+        cashReceived: Number.isFinite(Number(s.cashReceived)) ? Number(s.cashReceived) : undefined,
+        change: Number.isFinite(Number(s.change)) ? Number(s.change) : undefined,
         profit: Number.isFinite(Number(s.profit)) ? Number(s.profit) : 0
       })) : [];
 
       return { storeName, products, stockLogs, sales };
     }
 
-    async function loadState() {
-      const key = getActiveStorageKey();
-      if (!key) return;
+    async function loadState({ showErrorToast = false, forceDiscardDirty = false } = {}) {
+      if (!currentSession) return false;
 
       const defaultLabel = currentSession.type === 'guest'
         ? 'Toko Guest'
         : `Toko ${currentSession.username}`;
 
-      // 1. Muat cache lokal lebih dulu agar layar tampil instan
-      const savedLocal = localStorage.getItem(key);
-      if (savedLocal) {
-        try {
-          const validated = validateWorkspaceSchema(JSON.parse(savedLocal));
-          appState = validated || getDefaultWorkspaceState(defaultLabel);
-        } catch {
-          appState = getDefaultWorkspaceState(defaultLabel);
-        }
+      const cached = readLocalCache();
+      if (cached) {
+        appState = cached.data;
+        cloudVersion = cached.version;
+        hasUnsyncedChanges = forceDiscardDirty ? false : cached.dirty;
       } else {
         appState = getDefaultWorkspaceState(defaultLabel);
+        cloudVersion = null;
+        hasUnsyncedChanges = false;
       }
       renderAll();
 
-      // 2. Jika akun terdaftar, tarik data terbaru dari Supabase Cloud
-      if (currentSession.type === 'user') {
-        updateSyncBadge('syncing');
-        try {
-          const { data, error } = await supabaseClient
-            .from('stockbiz_workspaces')
-            .select('workspace_data')
-            .eq('user_id', currentSession.storageId)
-            .maybeSingle();
-
-          if (error) throw error;
-
-          if (data && data.workspace_data) {
-            const validatedCloud = validateWorkspaceSchema(data.workspace_data);
-            if (validatedCloud) {
-              appState = validatedCloud;
-              localStorage.setItem(key, JSON.stringify(appState));
-              renderAll();
-            }
-          } else {
-            // Inisialisasi baris cloud jika belum ada
-            await supabaseClient.from('stockbiz_workspaces').upsert({
-              user_id: currentSession.storageId,
-              username: currentSession.username,
-              workspace_data: appState,
-              updated_at: new Date().toISOString()
-            });
-          }
-          updateSyncBadge('synced');
-        } catch (err) {
-          console.error('Cloud load error:', err);
-          updateSyncBadge('error');
-        }
-      } else {
+      if (currentSession.type !== 'user') {
         updateSyncBadge('local');
+        return true;
+      }
+
+      if (!navigator.onLine) {
+        updateSyncBadge('error', 'Perangkat sedang offline. Menampilkan data lokal terakhir.');
+        if (showErrorToast) showToast('Perangkat offline. Menggunakan cadangan data lokal.', 'warning');
+        return false;
+      }
+
+      updateSyncBadge('syncing');
+      try {
+        const { data, error } = await supabaseClient
+          .from(WORKSPACE_TABLE)
+          .select('workspace_data, version')
+          .eq('user_id', currentSession.storageId)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data && data.workspace_data) {
+          const serverVersion = Number(data.version) || 1;
+          const validatedCloud = validateWorkspaceSchema(data.workspace_data);
+
+          if (validatedCloud) {
+            // Jangan menimpa perubahan lokal yang belum sempat terkirim jika ada
+            if (hasUnsyncedChanges && !forceDiscardDirty) {
+              updateSyncBadge('error', 'Ada perubahan lokal yang belum terkirim ke server. Klik "Coba Sinkron Ulang".');
+              return false;
+            }
+
+            appState = validatedCloud;
+            cloudVersion = serverVersion;
+            hasUnsyncedChanges = false;
+            writeLocalCache(appState, cloudVersion, false);
+            reconcileCartWithLiveProducts();
+            renderAll();
+          }
+        } else {
+          // Buat baris cloud pertama kali menggunakan RPC berbasis auth.uid()
+          const { data: initRes, error: initErr } = await supabaseClient.rpc('payvora_save_workspace', {
+            p_username: currentSession.username,
+            p_workspace_data: appState,
+            p_expected_version: null
+          });
+          if (initErr || !initRes || !initRes.ok) {
+            throw new Error(initErr?.message || initRes?.message || 'Gagal inisialisasi workspace cloud.');
+          }
+          cloudVersion = Number(initRes.version) || 1;
+          hasUnsyncedChanges = false;
+          writeLocalCache(appState, cloudVersion, false);
+        }
+
+        updateSyncBadge('synced');
+        return true;
+      } catch (err) {
+        console.error('Cloud load error:', err);
+        updateSyncBadge('error', 'Gagal memuat data dari cloud. Data lokal Anda tetap dipertahankan.');
+        if (showErrorToast) {
+          showToast('Gagal mengambil data dari cloud: ' + (err.message || 'Koneksi bermasalah.'), 'warning');
+        }
+        return false;
       }
     }
 
-    async function saveState() {
-      const key = getActiveStorageKey();
-      if (!key) return;
+    async function saveState({ forceOverwrite = false } = {}) {
+      if (!currentSession) return false;
 
-      // Simpan lokal segera sebagai cadangan offline
-      localStorage.setItem(key, JSON.stringify(appState));
+      // Selalu amankan ke cache lokal terlebih dahulu dengan tanda dirty=true untuk user cloud
+      const isCloudUser = currentSession.type === 'user';
+      if (isCloudUser) hasUnsyncedChanges = true;
+      writeLocalCache(appState, cloudVersion, isCloudUser);
       renderAll();
 
-      // Sinkronkan ke Supabase Cloud jika bukan Guest
-      if (currentSession && currentSession.type === 'user') {
-        updateSyncBadge('syncing');
-        try {
-          const { error } = await supabaseClient
-            .from('stockbiz_workspaces')
-            .upsert({
-              user_id: currentSession.storageId,
-              username: currentSession.username,
-              workspace_data: appState,
-              updated_at: new Date().toISOString()
-            });
+      if (!isCloudUser) {
+        updateSyncBadge('local');
+        return true;
+      }
 
-          if (error) throw error;
-          updateSyncBadge('synced');
-        } catch (err) {
-          console.error('Cloud save error:', err);
-          updateSyncBadge('error');
-          showToast('Gagal menyinkronkan ke cloud (tersimpan lokal sementara).', 'warning');
+      if (!navigator.onLine) {
+        updateSyncBadge('error', 'Koneksi internet terputus. Perubahan disimpan lokal dan akan disinkronkan saat online.');
+        showToast('Offline: Perubahan disimpan di perangkat lokal, belum masuk ke cloud.', 'warning');
+        return false;
+      }
+
+      if (isSyncing) return false;
+      isSyncing = true;
+      updateSyncBadge('syncing');
+
+      try {
+        const expectedVer = forceOverwrite ? null : cloudVersion;
+        const { data: rpcRes, error } = await supabaseClient.rpc('payvora_save_workspace', {
+          p_username: currentSession.username,
+          p_workspace_data: appState,
+          p_expected_version: expectedVer
+        });
+
+        if (error) throw error;
+
+        if (!rpcRes || !rpcRes.ok) {
+          if (rpcRes && rpcRes.code === 'VERSION_CONFLICT') {
+            isSyncing = false;
+            updateSyncBadge('error', 'Konflik versi: perangkat lain telah memperbarui data lebih dulu.');
+            const overwrite = await showConfirmDialog({
+              title: 'Konflik Perubahan Lintas Perangkat',
+              message: 'Data di cloud telah diubah oleh perangkat lain saat Anda mengedit. Pilih "Timpa dengan Data Ini" untuk memakai perubahan Anda, atau "Batal" lalu tarik data terbaru dari cloud.',
+              confirmLabel: 'Timpa dengan Data Ini',
+              danger: true
+            });
+            if (overwrite) {
+              return await saveState({ forceOverwrite: true });
+            }
+            return false;
+          }
+          throw new Error(rpcRes?.message || 'Server menolak penyimpanan workspace.');
         }
+
+        cloudVersion = Number(rpcRes.version) || (cloudVersion ? cloudVersion + 1 : 1);
+        hasUnsyncedChanges = false;
+        writeLocalCache(appState, cloudVersion, false);
+        updateSyncBadge('synced');
+        return true;
+      } catch (err) {
+        console.error('Cloud save error:', err);
+        hasUnsyncedChanges = true;
+        writeLocalCache(appState, cloudVersion, true);
+        updateSyncBadge('error', 'Gagal menyinkronkan ke cloud. Data lokal aman sebagai cadangan.');
+        showToast('Gagal menyimpan ke cloud (tersimpan lokal sementara): ' + (err.message || 'Gangguan jaringan.'), 'warning');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function retryCloudSync() {
+      if (!currentSession || currentSession.type !== 'user') return;
+      const btn = document.getElementById('btn-retry-sync');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyinkronkan...';
+      }
+      const ok = hasUnsyncedChanges
+        ? await saveState()
+        : await loadState({ showErrorToast: true });
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Coba Sinkron Ulang';
+      }
+      if (ok) {
+        showToast('Sinkronisasi cloud berhasil dipulihkan.', 'success');
       }
     }
 
@@ -1076,14 +1327,51 @@
       if (!currentSession || currentSession.type !== 'user') {
         return showToast('Mode Guest hanya menggunakan penyimpanan lokal.', 'info');
       }
+
+      if (hasUnsyncedChanges) {
+        const discard = await showConfirmDialog({
+          title: 'Abaikan Perubahan Lokal yang Belum Terkirim?',
+          message: 'Perangkat ini memiliki perubahan lokal yang belum tersinkron ke cloud. Menarik data terbaru dari cloud akan mengganti perubahan lokal tersebut.',
+          confirmLabel: 'Tarik & Timpa Lokal',
+          danger: true
+        });
+        if (!discard) return;
+      }
+
       const btn = document.getElementById('btn-manual-sync');
       btn.disabled = true;
       btn.textContent = 'Menarik Data...';
-      await loadState();
+
+      const ok = await loadState({ showErrorToast: false, forceDiscardDirty: true });
+
       btn.disabled = false;
       btn.textContent = 'Tarik Data Terbaru dari Cloud';
-      showToast('Data workspace berhasil disinkronkan dari server Supabase.', 'success');
+
+      if (ok) {
+        showToast('Data workspace berhasil disinkronkan dari server Supabase.', 'success');
+      } else {
+        showToast('Gagal menarik data terbaru dari cloud. Periksa koneksi internet Anda.', 'error');
+      }
     }
+
+    window.addEventListener('online', () => {
+      if (currentSession && currentSession.type === 'user') {
+        if (hasUnsyncedChanges) {
+          saveState().then(ok => {
+            if (ok) showToast('Koneksi pulih. Perubahan lokal berhasil disinkronkan ke cloud.', 'success');
+          });
+        } else {
+          loadState({ showErrorToast: false });
+        }
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      if (currentSession && currentSession.type === 'user') {
+        updateSyncBadge('error', 'Koneksi internet terputus. Perubahan akan disimpan secara lokal.');
+        showToast('Koneksi internet terputus (Mode Offline).', 'warning');
+      }
+    });
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -1137,7 +1425,7 @@
         ],
         sales: [
           {
-            id: 'TRX-' + Math.floor(100000 + Math.random() * 900000),
+            id: generateUniqueTxId(),
             date: formattedNow,
             isoDate: localISO,
             items: [{ id: 'demo_1', name: 'Indomie Goreng', qty: 5, price: 3500, cost: 2700 }],
@@ -1147,8 +1435,8 @@
         ]
       };
       cart = [];
-      await saveState();
-      showToast('Data contoh sistem berhasil dimuat.', 'success');
+      const saved = await saveState();
+      if (saved) showToast('Data contoh sistem berhasil dimuat.', 'success');
     }
 
     async function resetAllData() {
@@ -1164,8 +1452,8 @@
       const defaultLabel = currentSession.type === 'guest' ? 'Toko Guest' : `Toko ${currentSession.username}`;
       appState = getDefaultWorkspaceState(defaultLabel);
       cart = [];
-      await saveState();
-      showToast('Seluruh data pada sesi ini telah dikosongkan.', 'info');
+      const saved = await saveState();
+      if (saved) showToast('Seluruh data pada sesi ini telah dikosongkan.', 'info');
     }
 
     // =========================================================================
@@ -1262,6 +1550,7 @@
       }
 
       const nowStr = new Date().toLocaleString('id-ID');
+      let successMsg = '';
 
       if (id) {
         const idx = appState.products.findIndex(p => p.id === id);
@@ -1294,11 +1583,11 @@
             }
           }
 
-          showToast(`Produk "${name}" berhasil diperbarui.`, 'success');
+          successMsg = `Produk "${name}" berhasil diperbarui.`;
         }
       } else {
         appState.products.push({
-          id: 'prd_' + Date.now(),
+          id: 'prd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           sku,
           category,
           name,
@@ -1317,11 +1606,12 @@
             note: 'Stok awal produk baru'
           });
         }
-        showToast(`Produk "${name}" berhasil ditambahkan.`, 'success');
+        successMsg = `Produk "${name}" berhasil ditambahkan.`;
       }
 
       closeProductModal();
-      await saveState();
+      const saved = await saveState();
+      if (saved && successMsg) showToast(successMsg, 'success');
     }
 
     async function deleteProduct(id) {
@@ -1338,8 +1628,8 @@
 
       appState.products = appState.products.filter(p => p.id !== id);
       cart = cart.filter(c => c.id !== id);
-      await saveState();
-      showToast(`Produk "${prod.name}" dihapus.`, 'info');
+      const saved = await saveState();
+      if (saved) showToast(`Produk "${prod.name}" dihapus.`, 'info');
     }
 
     // =========================================================================
@@ -1382,12 +1672,12 @@
 
       document.getElementById('stock-qty-input').value = 1;
       document.getElementById('stock-note-input').value = '';
-      await saveState();
-      showToast(`Stok "${prod.name}" berhasil diperbarui (${type === 'IN' ? '+' : '-'}${qty}).`, 'success');
+      const saved = await saveState();
+      if (saved) showToast(`Stok "${prod.name}" berhasil diperbarui (${type === 'IN' ? '+' : '-'}${qty}).`, 'success');
     }
 
     // =========================================================================
-    // 9. CASHIER POS & STRICT CHECKOUT VALIDATION
+    // 9. CASHIER POS & ATOMIC DATABASE CHECKOUT
     // =========================================================================
     function addToCart(prodId) {
       const prod = appState.products.find(p => p.id === prodId);
@@ -1404,6 +1694,7 @@
       } else {
         cart.push({ id: prod.id, name: prod.name, price: prod.price, cost: prod.cost, qty: 1 });
       }
+      pendingTxAttempt = null;
       renderPOS();
     }
 
@@ -1419,12 +1710,14 @@
       } else {
         showToast('Jumlah melebihi stok yang tersedia.', 'warning');
       }
+      pendingTxAttempt = null;
       renderPOS();
     }
 
     function clearCart() {
       if (cart.length === 0) return;
       cart = [];
+      pendingTxAttempt = null;
       document.getElementById('pos-cash-received').value = '';
       renderPOS();
     }
@@ -1469,15 +1762,10 @@
     }
 
     async function checkout() {
+      if (isCheckingOut) return;
+
       if (cart.length === 0) {
         return showToast('Keranjang belanja masih kosong.', 'warning');
-      }
-
-      for (const item of cart) {
-        const liveProd = appState.products.find(p => p.id === item.id);
-        if (!liveProd || liveProd.stock < item.qty) {
-          return showToast(`Stok "${item.name}" tidak mencukupi untuk menyelesaikan transaksi.`, 'error');
-        }
       }
 
       const total = getCartTotal();
@@ -1489,12 +1777,108 @@
         return showToast(`Uang diterima tidak boleh kosong atau kurang dari total bayar (${formatRp(total)}).`, 'error');
       }
 
-      let profit = 0;
       const now = new Date();
       const formattedTime = now.toLocaleString('id-ID');
       const localISO = getLocalDateISO(now);
-      const txId = 'TRX-' + Math.floor(100000 + Math.random() * 900000);
 
+      // Pertahankan ID transaksi yang sama jika pengguna menekan ulang setelah timeout jaringan (Idempotensi)
+      const cartSignature = JSON.stringify(cart.map(c => ({ id: c.id, qty: c.qty }))) + `_${cash}`;
+      if (!pendingTxAttempt || pendingTxAttempt.signature !== cartSignature) {
+        pendingTxAttempt = {
+          txId: generateUniqueTxId(),
+          signature: cartSignature
+        };
+      }
+      const txId = pendingTxAttempt.txId;
+
+      // =====================================================================
+      // JALUR A: AKUN CLOUD SUPABASE -> TRANSAKSI ATOMIK DI POSTGRESQL (RPC)
+      // =====================================================================
+      if (currentSession && currentSession.type === 'user') {
+        if (!navigator.onLine) {
+          return showToast('Transaksi cloud membutuhkan koneksi internet aktif agar stok tetap sinkron antar perangkat.', 'error');
+        }
+
+        if (hasUnsyncedChanges) {
+          return showToast('Sinkronkan perubahan lokal terlebih dahulu sebelum melakukan transaksi kasir.', 'warning');
+        }
+
+        const btn = document.getElementById('btn-checkout');
+        isCheckingOut = true;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Memproses Transaksi...';
+        }
+        updateSyncBadge('syncing');
+
+        try {
+          const payloadItems = cart.map(c => ({ id: c.id, name: c.name, qty: c.qty }));
+          const { data: rpcRes, error } = await supabaseClient.rpc('payvora_atomic_checkout', {
+            p_tx_id: txId,
+            p_date_str: formattedTime,
+            p_iso_date: localISO,
+            p_items: payloadItems,
+            p_cash_received: cash
+          });
+
+          if (error) throw error;
+
+          if (!rpcRes || !rpcRes.ok) {
+            updateSyncBadge('synced');
+            // Jika stok di server berubah karena perangkat lain menjual lebih dulu, tarik state terbaru
+            if (rpcRes && (rpcRes.code === 'INSUFFICIENT_STOCK' || rpcRes.code === 'PRODUCT_NOT_FOUND')) {
+              pendingTxAttempt = null;
+              await loadState({ showErrorToast: false });
+            }
+            return showToast(rpcRes?.message || 'Transaksi ditolak oleh server.', 'error');
+          }
+
+          // Server telah mengonfirmasi transaksi berhasil & stok sudah berkurang secara atomik
+          const validated = validateWorkspaceSchema(rpcRes.workspace_data);
+          if (validated) {
+            appState = validated;
+          }
+          cloudVersion = Number(rpcRes.version) || (cloudVersion ? cloudVersion + 1 : 1);
+          hasUnsyncedChanges = false;
+          writeLocalCache(appState, cloudVersion, false);
+
+          const confirmedChange = rpcRes.sale && Number.isFinite(Number(rpcRes.sale.change))
+            ? Number(rpcRes.sale.change)
+            : (cash - total);
+
+          cart = [];
+          pendingTxAttempt = null;
+          document.getElementById('pos-cash-received').value = '';
+          renderAll();
+          updateSyncBadge('synced');
+
+          const dupNote = rpcRes.duplicate ? ' (terkonfirmasi dari percobaan sebelumnya)' : '';
+          showToast(`Transaksi ${txId} selesai${dupNote}! Kembalian: ${formatRp(confirmedChange)}.`, 'success');
+        } catch (err) {
+          console.error('Atomic checkout error:', err);
+          updateSyncBadge('error', 'Transaksi belum terkonfirmasi karena gangguan koneksi. Tekan Selesaikan Transaksi untuk mencoba ulang dengan aman.');
+          showToast('Koneksi terganggu saat memproses transaksi. Tekan tombol kembali untuk verifikasi aman tanpa transaksi ganda.', 'warning');
+        } finally {
+          isCheckingOut = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Selesaikan Transaksi';
+          }
+        }
+        return;
+      }
+
+      // =====================================================================
+      // JALUR B: MODE GUEST -> PENYIMPANAN LOKAL BROWSER
+      // =====================================================================
+      for (const item of cart) {
+        const liveProd = appState.products.find(p => p.id === item.id);
+        if (!liveProd || liveProd.stock < item.qty) {
+          return showToast(`Stok "${item.name}" tidak mencukupi untuk menyelesaikan transaksi.`, 'error');
+        }
+      }
+
+      let profit = 0;
       cart.forEach(item => {
         const prod = appState.products.find(p => p.id === item.id);
         if (prod) {
@@ -1512,7 +1896,6 @@
       });
 
       const changeAmount = cash - total;
-
       appState.sales.unshift({
         id: txId,
         date: formattedTime,
@@ -1525,6 +1908,7 @@
       });
 
       cart = [];
+      pendingTxAttempt = null;
       document.getElementById('pos-cash-received').value = '';
       await saveState();
       showToast(`Transaksi ${txId} selesai! Kembalian: ${formatRp(changeAmount)}.`, 'success');
@@ -1539,14 +1923,14 @@
         return showToast('Nama toko tidak boleh kosong.', 'error');
       }
       appState.storeName = name;
-      await saveState();
-      showToast('Identitas toko berhasil diperbarui.', 'success');
+      const saved = await saveState();
+      if (saved) showToast('Identitas toko berhasil diperbarui.', 'success');
     }
 
     function exportBackupJSON() {
       if (!currentSession) return;
       const payload = {
-        app: 'StockBiz',
+        app: 'Payvora',
         version: 2,
         exportedAt: new Date().toISOString(),
         owner: currentSession.username,
@@ -1556,7 +1940,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `backup-stockbiz-${currentSession.username.toLowerCase()}-${getLocalDateISO()}.json`;
+      a.download = `backup-payvora-${currentSession.username.toLowerCase()}-${getLocalDateISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('File backup JSON berhasil diunduh.', 'success');
@@ -1575,10 +1959,11 @@
       reader.onload = async (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          const rawCandidate = (parsed && parsed.app === 'StockBiz' && parsed.data) ? parsed.data : parsed;
+          const isValidApp = parsed && (parsed.app === 'Payvora' || parsed.app === 'StockBiz') && parsed.data;
+          const rawCandidate = isValidApp ? parsed.data : parsed;
 
           if (!rawCandidate || typeof rawCandidate !== 'object' || !Array.isArray(rawCandidate.products)) {
-            return showToast('Struktur file backup JSON tidak valid atau bukan milik StockBiz.', 'error');
+            return showToast('Struktur file backup JSON tidak valid atau bukan milik Payvora.', 'error');
           }
 
           const validated = validateWorkspaceSchema(rawCandidate);
@@ -1596,8 +1981,9 @@
 
           appState = validated;
           cart = [];
-          await saveState();
-          showToast('Data backup berhasil dipulihkan dan disinkronkan.', 'success');
+          pendingTxAttempt = null;
+          const saved = await saveState({ forceOverwrite: true });
+          if (saved) showToast('Data backup berhasil dipulihkan dan disinkronkan.', 'success');
         } catch {
           showToast('Gagal membaca file: format JSON tidak valid.', 'error');
         }
