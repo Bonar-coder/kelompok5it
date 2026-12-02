@@ -9,75 +9,232 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
     :root {
       color-scheme: light only;
-      --bg-main: #DDE4EE;
-      --bg-sidebar: #0F172A;
-      --bg-card: #FFFFFF;
-      --border-color: #B6C2D2;
-      --text-main: #0F172A;
-      --text-muted: #475569;
-      --primary: #2563EB;
-      --primary-hover: #1D4ED8;
-      --success: #16A34A;
-      --warning: #F59E0B;
-      --danger: #DC2626;
+      --bg-canvas: #E6ECF5;
+      --bg-canvas-deep: #DCE5F2;
+      --bg-sidebar: #0B1324;
+      --bg-sidebar-elevated: #131E36;
+      --bg-card-primary: #FFFFFF;
+      --bg-card-tinted: #F7FAFF;
+      --bg-card-subtle: #F2F6FC;
+      --border-subtle: #CBD5E1;
+      --border-card: #C3D0E2;
+      --border-navy: #1E2D4A;
+      --text-primary: #0B1324;
+      --text-secondary: #334155;
+      --text-muted: #52637A;
+      --brand-blue: #1D4ED8;
+      --brand-blue-bright: #2563EB;
+      --brand-blue-hover: #1E40AF;
+      --brand-blue-soft: #EFF6FF;
+      --brand-emerald: #059669;
+      --brand-emerald-soft: #ECFDF5;
+      --brand-amber: #D97706;
+      --brand-danger: #DC2626;
     }
+
     html, body {
       font-family: 'Inter', sans-serif;
-      background-color: #DDE4EE !important;
-      color: #0F172A;
+      background-color: var(--bg-canvas) !important;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 52%),
+        radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.06) 0px, transparent 48%),
+        linear-gradient(180deg, #E8EEF7 0%, #DCE5F2 100%) !important;
+      background-attachment: fixed;
+      color: var(--text-primary);
       -webkit-font-smoothing: antialiased;
     }
+
+    /* Main Content Canvas */
     .app-bg-main {
-      background-color: #DDE4EE !important;
+      background: transparent !important;
     }
+
+    /* Deep Navy Sidebar & Top Navigation Bar */
     .app-sidebar {
-      background-color: #0F172A !important;
-      border-color: #1E293B !important;
+      background: linear-gradient(180deg, #0B1324 0%, #0F1A30 65%, #12203B 100%) !important;
+      border-color: var(--border-navy) !important;
       color: #F8FAFC;
+      box-shadow: 4px 0 24px -8px rgba(11, 19, 36, 0.28);
     }
-    .card-surface {
-      background-color: #FFFFFF !important;
-      border: 1px solid #B6C2D2;
-      box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.08), 0 1px 3px -1px rgba(15, 23, 42, 0.05);
+
+    .app-sidebar > div:first-child > div:first-child {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14) 0%, rgba(11, 19, 36, 0.4) 100%) !important;
+      border-bottom-color: var(--border-navy) !important;
     }
+
+    .app-sidebar > div:last-child {
+      background: rgba(19, 30, 54, 0.92) !important;
+      border-top-color: var(--border-navy) !important;
+    }
+
+    /* Navigation Tabs */
     .tab-active {
-      background-color: #2563EB;
-      color: #FFFFFF;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+      color: #FFFFFF !important;
       font-weight: 600;
-      border: 1px solid #3B82F6;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      border: 1px solid rgba(96, 165, 250, 0.55) !important;
+      box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
+
     .tab-inactive {
-      color: #CBD5E1;
+      color: #CBD5E1 !important;
       border: 1px solid transparent;
     }
+
     .tab-inactive:hover {
-      background-color: #1E293B;
-      color: #FFFFFF;
+      background-color: rgba(30, 45, 74, 0.85) !important;
+      border-color: rgba(71, 85, 105, 0.45);
+      color: #FFFFFF !important;
     }
+
+    /* Card Surface Hierarchy (Layered SaaS Elevation & Tints) */
+    .card-surface {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F9FBFF 100%) !important;
+      border: 1px solid var(--border-card) !important;
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 6px 16px -6px rgba(15, 23, 42, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    /* Page Header Cards (First card in each tab) */
+    .tab-content > .card-surface:first-child {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F0F6FF 65%, #EDF7F4 100%) !important;
+      border: 1px solid #B7C8E2 !important;
+      border-left: 4px solid #2563EB !important;
+      box-shadow:
+        0 4px 14px -4px rgba(29, 78, 216, 0.1),
+        0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    /* KPI Metric Cards - Distinct Tinted Surfaces & Top Accent Bars */
+    #tab-dashboard .grid.lg\:grid-cols-4 > .card-surface:nth-child(1) {
+      background: linear-gradient(165deg, #FFFFFF 0%, #EFF5FF 100%) !important;
+      border-top: 3px solid #2563EB !important;
+    }
+    #tab-dashboard .grid.lg\:grid-cols-4 > .card-surface:nth-child(2) {
+      background: linear-gradient(165deg, #FFFFFF 0%, #ECFDF5 100%) !important;
+      border-top: 3px solid #059669 !important;
+    }
+    #tab-dashboard .grid.lg\:grid-cols-4 > .card-surface:nth-child(3) {
+      background: linear-gradient(165deg, #FFFFFF 0%, #F1F5FB 100%) !important;
+      border-top: 3px solid #0F172A !important;
+    }
+    #tab-dashboard .grid.lg\:grid-cols-4 > .card-surface:nth-child(4) {
+      background: linear-gradient(165deg, #FFFFFF 0%, #FFFBEB 100%) !important;
+      border-top: 3px solid #D97706 !important;
+    }
+
+    /* Secondary Analytical & POS Cart Cards */
+    #tab-dashboard .grid.lg\:grid-cols-2 > .card-surface:nth-child(1) {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7F9FD 100%) !important;
+    }
+    #tab-dashboard .grid.lg\:grid-cols-2 > .card-surface:nth-child(2) {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5F9FF 100%) !important;
+    }
+
+    /* POS Product Cards & Sticky Cart Panel */
+    #pos-product-grid > .card-surface {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F6F9FE 100%) !important;
+      border-color: #C3D0E2 !important;
+    }
+    #pos-product-grid > .card-surface:hover {
+      background: linear-gradient(180deg, #FFFFFF 0%, #EBF3FF 100%) !important;
+      border-color: #2563EB !important;
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.22);
+      transform: translateY(-1px);
+    }
+
+    #tab-cashier .sticky.card-surface {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F2F7FF 100%) !important;
+      border: 1px solid #B5C7E3 !important;
+      border-top: 3px solid #1D4ED8 !important;
+    }
+
+    /* Tables Inside Cards */
+    .card-surface thead tr {
+      background: linear-gradient(180deg, #E8EFF9 0%, #DFE8F5 100%) !important;
+      color: #1E293B !important;
+      border-bottom: 1px solid #BDCBE0 !important;
+    }
+    .card-surface tbody tr:nth-child(even) {
+      background-color: #F8FAFD;
+    }
+    .card-surface tbody tr:hover {
+      background-color: #EDF4FF !important;
+    }
+
+    /* Auth Screen Card & Tabs */
+    #auth-screen .card-surface {
+      background: #FFFFFF !important;
+      border: 1px solid #B8C7DC !important;
+      box-shadow: 0 20px 38px -12px rgba(11, 19, 36, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+    #auth-screen .grid.grid-cols-2.bg-\[\#E2E8F0\] {
+      background-color: #E7EEF8 !important;
+    }
+
+    /* Primary & Action Buttons */
     .btn-primary {
-      background-color: #2563EB;
-      color: #FFFFFF;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(29, 78, 216, 0.9);
+      box-shadow: 0 2px 6px -1px rgba(29, 78, 216, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: all 0.18s ease;
     }
-    .btn-primary:hover {
-      background-color: #1D4ED8;
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1D4ED8 0%, #1E3A8A 100%) !important;
+      box-shadow: 0 4px 12px -2px rgba(29, 78, 216, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
     .btn-primary:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
+
+    /* Checkout Button Emerald Accent for Financial Completion */
+    #btn-checkout {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+      border-color: #047857 !important;
+      box-shadow: 0 3px 10px -2px rgba(5, 150, 105, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    }
+    #btn-checkout:hover:not(:disabled) {
+      background: linear-gradient(135deg, #047857 0%, #065F46 100%) !important;
+      box-shadow: 0 5px 14px -2px rgba(5, 150, 105, 0.52) !important;
+    }
+
+    /* Inputs & Form Controls */
     .input-surface {
-      background-color: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      color: #0F172A;
+      background-color: #F8FAFC !important;
+      border: 1px solid #C2CFE0 !important;
+      color: var(--text-primary) !important;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-surface:hover {
+      border-color: #9FB2CC !important;
+      background-color: #FFFFFF !important;
     }
     .input-surface:focus {
       outline: none;
-      border-color: #2563EB;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      background-color: #FFFFFF !important;
+      border-color: #2563EB !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
     }
+
+    /* Refined Text Contrast & Semantic Accents */
+    .text-\[\#64748B\] {
+      color: #52637A !important;
+    }
+    .text-\[\#16A34A\] {
+      color: #059669 !important;
+    }
+    .text-\[\#2563EB\] {
+      color: #1D4ED8 !important;
+    }
+
     @keyframes slideIn {
       from { transform: translateY(12px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
