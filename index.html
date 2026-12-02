@@ -130,37 +130,37 @@
       background: linear-gradient(180deg, #FFFFFF 0%, #F5F9FF 100%) !important;
     }
 
-    /* POS Product Cards & Interactive Click Feedback */
+    /* POS Product Cards & Tactile Stock Feedback */
     #pos-product-grid > .card-surface {
-      background: linear-gradient(180deg, #FFFFFF 0%, #F6F9FE 100%) !important;
+      background: #FFFFFF !important;
       border: 1.5px solid #C3D0E2 !important;
       user-select: none;
       position: relative;
       overflow: hidden;
       transition:
-        transform 0.14s cubic-bezier(0.2, 0, 0, 1),
-        box-shadow 0.2s ease,
-        border-color 0.18s ease,
-        background 0.2s ease;
+        transform 0.1s ease-out,
+        box-shadow 0.15s ease,
+        border-color 0.15s ease,
+        background-color 0.15s ease;
     }
     #pos-product-grid > .card-surface:hover {
-      background: linear-gradient(180deg, #FFFFFF 0%, #EBF3FF 100%) !important;
-      border-color: #60A5FA !important;
-      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.22);
-      transform: translateY(-2px);
+      border-color: #3B82F6 !important;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
     }
     #pos-product-grid > .card-surface:active {
-      transform: scale(0.96);
+      transform: scale(0.985);
     }
     #pos-product-grid > .card-surface.in-cart-card {
-      border-color: #93C5FD !important;
-      background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%) !important;
+      border-color: #60A5FA !important;
+      background: #F8FBFF !important;
     }
-    #pos-product-grid > .card-surface.just-added {
-      border-color: #10B981 !important;
-      background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%) !important;
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22), 0 8px 18px -4px rgba(5, 150, 105, 0.25) !important;
-      transform: scale(1.015);
+    #pos-product-grid > .card-surface.just-picked {
+      border-color: #2563EB !important;
+      background: #EFF6FF !important;
+    }
+    #pos-product-grid > .card-surface.just-returned {
+      border-color: #F59E0B !important;
+      background: #FFFBEB !important;
     }
 
     /* Badge jumlah item di keranjang pada kartu produk */
@@ -168,41 +168,43 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      background: #1D4ED8;
       color: #FFFFFF;
       font-size: 11px;
       font-weight: 700;
       padding: 2px 8px;
-      border-radius: 9999px;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.32);
-      animation: badgePopIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    @keyframes badgePopIn {
-      0% { transform: scale(0.55); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+      border-radius: 6px;
     }
 
-    /* Teks "+1" melayang di kartu saat diklik */
-    .floating-plus {
+    /* Indikator perubahan sisa stok (-1 saat masuk keranjang, +1 saat dikembalikan) */
+    .stock-delta-tag {
       position: absolute;
-      right: 16px;
-      bottom: 10px;
-      color: #059669;
-      background: #ECFDF5;
-      border: 1px solid #A7F3D0;
-      padding: 1px 7px;
-      border-radius: 9999px;
-      font-weight: 800;
-      font-size: 13px;
+      right: 12px;
+      top: 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
       pointer-events: none;
       z-index: 20;
-      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.2);
-      animation: floatUpFade 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: stockDeltaShift 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes floatUpFade {
-      0% { opacity: 1; transform: translateY(0) scale(0.9); }
-      40% { opacity: 1; transform: translateY(-14px) scale(1.12); }
-      100% { opacity: 0; transform: translateY(-28px) scale(1.05); }
+    .stock-delta-tag.is-minus {
+      color: #B91C1C;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+    }
+    .stock-delta-tag.is-plus {
+      color: #047857;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+    }
+    @keyframes stockDeltaShift {
+      0% { opacity: 0; transform: translateY(4px); }
+      20% { opacity: 1; transform: translateY(0); }
+      75% { opacity: 1; transform: translateY(-6px); }
+      100% { opacity: 0; transform: translateY(-12px); }
     }
 
     #tab-cashier .sticky.card-surface {
@@ -316,307 +318,146 @@
     }
 
     :root {
-      --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
-      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out-clean: cubic-bezier(0.2, 0, 0, 1);
       --ease-in-out-smooth: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    @keyframes ambientMeshFloat {
-      0%, 100% { background-position: 0% 0%, 100% 0%, 0% 0%; }
-      50% { background-position: 8% 6%, 92% 8%, 0% 0%; }
-    }
-    html, body {
-      background-size: 115% 115%, 115% 115%, 100% 100%;
-      animation: ambientMeshFloat 18s ease-in-out infinite;
-    }
-
     @keyframes pageReveal {
-      0% {
+      from {
         opacity: 0;
-        transform: translateY(14px) scale(0.992);
-        filter: blur(2px);
+        transform: translateY(6px);
       }
-      100% {
+      to {
         opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-      }
-    }
-
-    @keyframes cardCascadeUp {
-      0% {
-        opacity: 0;
-        transform: translateY(18px) scale(0.985);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
       }
     }
 
     .tab-content.tab-animating {
-      animation: pageReveal 0.42s var(--ease-out-expo) both;
+      animation: pageReveal 0.18s var(--ease-out-clean) both;
     }
-
-    .tab-content.tab-animating > div:nth-child(1) { animation: cardCascadeUp 0.38s var(--ease-out-expo) 0.02s both; }
-    .tab-content.tab-animating > div:nth-child(2) { animation: cardCascadeUp 0.42s var(--ease-out-expo) 0.07s both; }
-    .tab-content.tab-animating > div:nth-child(3) { animation: cardCascadeUp 0.46s var(--ease-out-expo) 0.12s both; }
-    .tab-content.tab-animating > div:nth-child(4) { animation: cardCascadeUp 0.50s var(--ease-out-expo) 0.17s both; }
-
-    #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(1) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.06s both; }
-    #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(2) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.12s both; }
-    #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(3) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.18s both; }
-    #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(4) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.24s both; }
 
     .card-surface {
       position: relative;
       transition:
-        transform 0.28s var(--ease-out-expo),
-        box-shadow 0.28s var(--ease-out-expo),
-        border-color 0.24s ease,
-        background 0.24s ease;
-    }
-
-    #tab-dashboard .grid.lg\:grid-cols-4 > .card-surface:hover {
-      transform: translateY(-4px) scale(1.01);
-      box-shadow:
-        0 14px 28px -10px rgba(15, 23, 42, 0.16),
-        0 4px 10px -2px rgba(37, 99, 235, 0.1);
+        box-shadow 0.18s ease,
+        border-color 0.18s ease,
+        background-color 0.18s ease;
     }
 
     .nav-btn {
       position: relative;
-      overflow: hidden;
       transition:
-        transform 0.2s var(--ease-spring),
-        background 0.25s var(--ease-out-expo),
-        color 0.2s ease,
-        box-shadow 0.25s ease,
-        padding-left 0.22s var(--ease-out-expo);
-    }
-    .nav-btn:hover {
-      transform: translateX(3px);
+        background-color 0.15s ease,
+        color 0.15s ease;
     }
     .nav-btn:active {
-      transform: scale(0.97);
-    }
-    .nav-btn span:first-child {
-      display: inline-block;
-      transition: transform 0.3s var(--ease-spring);
-    }
-    .nav-btn:hover span:first-child,
-    .nav-btn.tab-active span:first-child {
-      transform: scale(1.18) rotate(-4deg);
+      transform: scale(0.99);
     }
 
     @media (max-width: 767px) {
       #mobile-nav-drawer .nav-btn {
         opacity: 0;
-        transform: translateX(-14px);
+        transform: translateY(-4px);
+        transition: opacity 0.18s ease, transform 0.18s ease;
       }
       #mobile-nav-drawer.mobile-menu-open .nav-btn {
         opacity: 1;
-        transform: translateX(0);
+        transform: translateY(0);
       }
-      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(1) { transition-delay: 0.04s; }
-      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(2) { transition-delay: 0.08s; }
-      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(3) { transition-delay: 0.12s; }
-      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(4) { transition-delay: 0.16s; }
-      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(5) { transition-delay: 0.20s; }
-      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(6) { transition-delay: 0.24s; }
     }
 
     .btn-primary,
     #tab-settings button,
     #tab-settings label[class*="cursor-pointer"],
     #pos-cart-items button {
-      position: relative;
-      overflow: hidden;
       transition:
-        transform 0.2s var(--ease-spring),
-        box-shadow 0.24s var(--ease-out-expo),
-        background 0.22s ease,
-        border-color 0.2s ease;
-    }
-    .btn-primary:hover:not(:disabled),
-    #tab-settings button:hover,
-    #tab-settings label[class*="cursor-pointer"]:hover {
-      transform: translateY(-1.5px);
+        transform 0.08s ease,
+        box-shadow 0.15s ease,
+        background-color 0.15s ease,
+        border-color 0.15s ease;
     }
     .btn-primary:active:not(:disabled),
     #tab-settings button:active,
     #tab-settings label[class*="cursor-pointer"]:active,
     #pos-cart-items button:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
-    @keyframes rippleExpand {
-      0% {
-        transform: translate(-50%, -50%) scale(0);
-        opacity: 0.45;
-      }
-      100% {
-        transform: translate(-50%, -50%) scale(2.8);
-        opacity: 0;
-      }
+    /* Sorotan baris item keranjang saat ditambah atau dikurangi */
+    @keyframes cartRowAdded {
+      0% { background-color: #DBEAFE; }
+      100% { background-color: transparent; }
     }
-    .ui-ripple-wave {
-      position: absolute;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(255,255,255,0.65) 0%, rgba(37,99,235,0.22) 70%, transparent 100%);
-      pointer-events: none;
-      animation: rippleExpand 0.55s var(--ease-out-expo) forwards;
+    @keyframes cartRowRemoved {
+      0% { background-color: #FEF3C7; }
+      100% { background-color: transparent; }
     }
-
-    /* Sorotan baris item keranjang yang baru bertambah */
-    @keyframes cartItemHighlight {
-      0% {
-        background-color: #DBEAFE;
-        transform: translateX(8px) scale(0.98);
-      }
-      60% {
-        background-color: #EFF6FF;
-        transform: translateX(0) scale(1);
-      }
-      100% {
-        background-color: transparent;
-        transform: translateX(0) scale(1);
-      }
-    }
-    .cart-item-highlight {
-      border-radius: 8px;
+    .cart-item-added {
+      border-radius: 6px;
       padding-left: 6px;
       padding-right: 6px;
-      animation: cartItemHighlight 0.55s var(--ease-out-expo) both;
+      animation: cartRowAdded 0.4s ease-out both;
     }
-
-    @keyframes valueBump {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.13); color: #059669; }
-      100% { transform: scale(1); }
-    }
-    .value-bump {
-      display: inline-block;
-      animation: valueBump 0.36s var(--ease-spring);
-    }
-
-    /* Flying Badge Particle from Product Card to Cart */
-    @keyframes flyParticle {
-      0% {
-        opacity: 1;
-        transform: translate(0, 0) scale(1);
-      }
-      65% {
-        opacity: 0.92;
-        transform: translate(calc(var(--dx) * 0.72), calc(var(--dy) * 0.72 - 28px)) scale(0.85);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--dx), var(--dy)) scale(0.25);
-      }
-    }
-    .fly-to-cart-dot {
-      position: fixed;
-      z-index: 60;
-      width: 26px;
-      height: 26px;
-      border-radius: 9999px;
-      background: linear-gradient(135deg, #2563EB 0%, #059669 100%);
-      color: #FFFFFF;
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
-      pointer-events: none;
-      animation: flyParticle 0.56s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+    .cart-item-removed {
+      border-radius: 6px;
+      padding-left: 6px;
+      padding-right: 6px;
+      animation: cartRowRemoved 0.4s ease-out both;
     }
 
     @keyframes modalBackdropFade {
-      from { opacity: 0; backdrop-filter: blur(0px); }
-      to { opacity: 1; backdrop-filter: blur(3px); }
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
-    @keyframes modalCardSpring {
-      0% {
-        opacity: 0;
-        transform: translateY(22px) scale(0.93);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    @keyframes modalCardIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes modalCardOut {
-      0% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(14px) scale(0.95);
-      }
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(6px) scale(0.985); }
     }
 
     .modal-backdrop-enter {
-      animation: modalBackdropFade 0.24s ease forwards;
+      animation: modalBackdropFade 0.16s ease forwards;
     }
     .modal-card-enter {
-      animation: modalCardSpring 0.34s var(--ease-spring) forwards;
+      animation: modalCardIn 0.18s var(--ease-out-clean) forwards;
     }
     .modal-card-exit {
-      animation: modalCardOut 0.2s ease forwards;
+      animation: modalCardOut 0.14s ease forwards;
     }
 
     .card-surface tbody tr {
-      transition: background-color 0.18s ease, transform 0.18s ease;
+      transition: background-color 0.14s ease;
     }
 
     @keyframes authFormSwitch {
-      0% {
-        opacity: 0;
-        transform: translateY(10px) scale(0.985);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .auth-form-animate {
-      animation: authFormSwitch 0.32s var(--ease-out-expo) both;
+      animation: authFormSwitch 0.2s var(--ease-out-clean) both;
     }
 
-    @keyframes livePulseRing {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
-      50% { box-shadow: 0 0 0 4px rgba(5, 150, 105, 0); }
-    }
     #sync-status-badge {
-      transition: all 0.25s ease;
-      animation: livePulseRing 2.8s infinite;
+      transition: all 0.2s ease;
     }
 
-    @keyframes toastSpringIn {
-      0% { transform: translateY(20px) scale(0.92); opacity: 0; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
+    @keyframes toastIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
-    @keyframes toastSlideOut {
-      0% { transform: translateX(0) scale(1); opacity: 1; }
-      100% { transform: translateX(24px) scale(0.94); opacity: 0; }
+    @keyframes toastOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
     }
     .toast-enter {
-      animation: toastSpringIn 0.34s var(--ease-spring) forwards;
+      animation: toastIn 0.2s var(--ease-out-clean) forwards;
     }
     .toast-exit {
-      animation: toastSlideOut 0.24s ease forwards;
-    }
-
-    @keyframes checkoutSuccessFlash {
-      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.65); }
-      70% { box-shadow: 0 0 0 14px rgba(5, 150, 105, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
-    }
-    .checkout-flash {
-      animation: checkoutSuccessFlash 0.65s var(--ease-out-expo);
+      animation: toastOut 0.16s ease forwards;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1288,6 +1129,8 @@
     let cloudVersion = null;
     let hasUnsyncedChanges = false;
     let isSyncing = false;
+    let queuedSyncRequested = false;
+    let queuedForceOverwrite = false;
     let isCheckingOut = false;
     let pendingTxAttempt = null;
     let realtimeChannel = null;
@@ -1796,50 +1639,112 @@
     }
 
     function validateWorkspaceSchema(data) {
-      if (!data || typeof data !== 'object') return null;
-      const storeName = typeof data.storeName === 'string' && data.storeName.trim()
-        ? data.storeName.trim().slice(0, 80)
-        : 'Toko Anda';
+      // Batas ini menjaga file backup/cache tetap wajar dan mencegah data
+      // yang tidak valid merusak proses render maupun perhitungan.
+      const LIMITS = {
+        products: 10000,
+        stockLogs: 50000,
+        sales: 50000,
+        saleItems: 200,
+        text: 500,
+        amount: 1e12
+      };
 
-      const products = Array.isArray(data.products) ? data.products.map((p, idx) => ({
-        id: String(p.id || `imp_${Date.now()}_${idx}`),
-        sku: String(p.sku || `SKU-${idx + 1}`).trim(),
-        name: String(p.name || 'Produk Tanpa Nama').trim(),
-        category: String(p.category || 'Umum').trim(),
-        cost: Math.max(0, Number(p.cost) || 0),
-        price: Math.max(0, Number(p.price) || 0),
-        stock: Math.max(0, Math.floor(Number(p.stock) || 0)),
-        minStock: Math.max(0, Math.floor(Number(p.minStock) || 0))
-      })) : [];
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
 
-      const stockLogs = Array.isArray(data.stockLogs) ? data.stockLogs.map((l, idx) => ({
-        id: String(l.id || `log_${Date.now()}_${idx}`),
-        date: String(l.date || new Date().toLocaleString('id-ID')),
-        productName: String(l.productName || '-'),
+      const safeText = (value, fallback = '', max = LIMITS.text) => {
+        if (value === null || value === undefined) return fallback;
+        if (typeof value !== 'string' && typeof value !== 'number') return fallback;
+        return String(value).trim().slice(0, max) || fallback;
+      };
+
+      const safeNumber = (value, fallback = 0, { integer = false, min = 0, max = LIMITS.amount } = {}) => {
+        if (value === null || value === undefined || value === '') return fallback;
+        const parsed = Number(value);
+        if (!Number.isFinite(parsed)) return fallback;
+        const bounded = Math.min(max, Math.max(min, parsed));
+        return integer ? Math.floor(bounded) : bounded;
+      };
+
+      const isPlainRecord = value =>
+        value !== null && typeof value === 'object' && !Array.isArray(value);
+
+      const storeName = safeText(data.storeName, 'Toko Anda', 80);
+
+      for (const key of ['products', 'stockLogs', 'sales']) {
+        if (data[key] !== undefined && !Array.isArray(data[key])) return null;
+      }
+
+      const rawProducts = data.products || [];
+      const rawStockLogs = data.stockLogs || [];
+      const rawSales = data.sales || [];
+
+      if (
+        rawProducts.length > LIMITS.products ||
+        rawStockLogs.length > LIMITS.stockLogs ||
+        rawSales.length > LIMITS.sales
+      ) return null;
+
+      if (
+        rawProducts.some(item => !isPlainRecord(item)) ||
+        rawStockLogs.some(item => !isPlainRecord(item)) ||
+        rawSales.some(item => !isPlainRecord(item))
+      ) return null;
+
+      const products = rawProducts.map((p, idx) => ({
+        id: safeText(p.id, `imp_${Date.now()}_${idx}`, 120),
+        sku: safeText(p.sku, `SKU-${idx + 1}`, 80),
+        name: safeText(p.name, 'Produk Tanpa Nama', 120),
+        category: safeText(p.category, 'Umum', 80),
+        cost: safeNumber(p.cost),
+        price: safeNumber(p.price),
+        stock: safeNumber(p.stock, 0, { integer: true, max: 1e9 }),
+        minStock: safeNumber(p.minStock, 0, { integer: true, max: 1e9 })
+      }));
+
+      const stockLogs = rawStockLogs.map((l, idx) => ({
+        id: safeText(l.id, `log_${Date.now()}_${idx}`, 120),
+        date: safeText(l.date, new Date().toLocaleString('id-ID'), 100),
+        productName: safeText(l.productName, '-', 120),
         type: l.type === 'OUT' ? 'OUT' : 'IN',
-        qty: Math.max(0, Math.floor(Number(l.qty) || 0)),
-        note: String(l.note || '-')
-      })) : [];
+        qty: safeNumber(l.qty, 0, { integer: true, max: 1e9 }),
+        note: safeText(l.note, '-', 250)
+      }));
 
-      const sales = Array.isArray(data.sales) ? data.sales.map((s, idx) => ({
-        id: String(s.id || `TRX-${idx + 1}`),
-        date: String(s.date || new Date().toLocaleString('id-ID')),
-        isoDate: typeof s.isoDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.isoDate)
-          ? s.isoDate
-          : getLocalDateISO(),
-        items: Array.isArray(s.items) ? s.items.map(it => ({
-          id: String(it.id || ''),
-          name: String(it.name || 'Item'),
-          qty: Math.max(1, Math.floor(Number(it.qty) || 1)),
-          price: Math.max(0, Number(it.price) || 0),
-          cost: Math.max(0, Number(it.cost) || 0)
-        })) : [],
-        total: Math.max(0, Number(s.total) || 0),
-        cashReceived: Number.isFinite(Number(s.cashReceived)) ? Number(s.cashReceived) : undefined,
-        change: Number.isFinite(Number(s.change)) ? Number(s.change) : undefined,
-        profit: Number.isFinite(Number(s.profit)) ? Number(s.profit) : 0
-      })) : [];
+      const sales = rawSales.map((s, idx) => {
+        if (s.items !== undefined && !Array.isArray(s.items)) return null;
+        const rawItems = s.items || [];
+        if (rawItems.length > LIMITS.saleItems || rawItems.some(item => !isPlainRecord(item))) return null;
 
+        const items = rawItems.map(it => ({
+          id: safeText(it.id, '', 120),
+          name: safeText(it.name, 'Item', 120),
+          qty: safeNumber(it.qty, 1, { integer: true, min: 1, max: 1e9 }),
+          price: safeNumber(it.price),
+          cost: safeNumber(it.cost)
+        }));
+
+        const sale = {
+          id: safeText(s.id, `TRX-${idx + 1}`, 120),
+          date: safeText(s.date, new Date().toLocaleString('id-ID'), 100),
+          isoDate: typeof s.isoDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.isoDate)
+            ? s.isoDate
+            : getLocalDateISO(),
+          items,
+          total: safeNumber(s.total),
+          profit: safeNumber(s.profit, 0, { min: -LIMITS.amount })
+        };
+
+        if (s.cashReceived !== undefined && s.cashReceived !== null) {
+          sale.cashReceived = safeNumber(s.cashReceived, 0, { min: -LIMITS.amount });
+        }
+        if (s.change !== undefined && s.change !== null) {
+          sale.change = safeNumber(s.change, 0, { min: -LIMITS.amount });
+        }
+        return sale;
+      });
+
+      if (sales.some(sale => sale === null)) return null;
       return { storeName, products, stockLogs, sales };
     }
 
@@ -1945,15 +1850,20 @@
         return false;
       }
 
-      if (isSyncing) return false;
+      if (isSyncing) {
+        queuedSyncRequested = true;
+        queuedForceOverwrite = queuedForceOverwrite || forceOverwrite;
+        return false;
+      }
       isSyncing = true;
       updateSyncBadge('syncing');
 
       try {
         const expectedVer = forceOverwrite ? null : cloudVersion;
+        const stateSnapshot = JSON.parse(JSON.stringify(appState));
         const { data: rpcRes, error } = await supabaseClient.rpc('payvora_save_workspace', {
           p_username: currentSession.username,
-          p_workspace_data: appState,
+          p_workspace_data: stateSnapshot,
           p_expected_version: expectedVer
         });
 
@@ -1978,9 +1888,9 @@
         }
 
         cloudVersion = Number(rpcRes.version) || (cloudVersion ? cloudVersion + 1 : 1);
-        hasUnsyncedChanges = false;
-        writeLocalCache(appState, cloudVersion, false);
-        updateSyncBadge('synced');
+        hasUnsyncedChanges = queuedSyncRequested;
+        writeLocalCache(appState, cloudVersion, hasUnsyncedChanges);
+        updateSyncBadge(hasUnsyncedChanges ? 'syncing' : 'synced');
         return true;
       } catch (err) {
         console.error('Cloud save error:', err);
@@ -1991,6 +1901,15 @@
         return false;
       } finally {
         isSyncing = false;
+        if (queuedSyncRequested) {
+          const forceQueuedOverwrite = queuedForceOverwrite;
+          queuedSyncRequested = false;
+          queuedForceOverwrite = false;
+          // A second pass sends the newest appState after the current request ends.
+          saveState({ forceOverwrite: forceQueuedOverwrite }).catch(err => {
+            console.error('Queued cloud save error:', err);
+          });
+        }
       }
     }
 
@@ -2485,47 +2404,46 @@
     }
 
     // =========================================================================
-    // 9. CASHIER POS & VISUAL MICRO-INTERACTIONS
+    // 9. CASHIER POS & STOCK FEEDBACK INTERACTIONS
     // =========================================================================
-    let lastAddedCartId = null;
-    let recentlyFlashedProductId = null;
+    let lastCartAction = null; // { id: string, type: 'add' | 'remove' }
+    let activeCardFeedback = null; // { id: string, type: 'picked' | 'returned' }
     let flashResetTimer = null;
 
-    function spawnFlyToCartParticle(sourceEl) {
-      const cartEl = document.getElementById('pos-total');
-      if (!sourceEl || !cartEl) return;
-      const srcRect = sourceEl.getBoundingClientRect();
-      const dstRect = cartEl.getBoundingClientRect();
-      if (srcRect.width === 0 || dstRect.width === 0) return;
+    function triggerProductCardFeedback(prodId, deltaAmount) {
+      if (!prodId || !deltaAmount) return;
+      const isPicked = deltaAmount < 0; // barang diambil ke keranjang => stok berkurang (-1)
+      activeCardFeedback = {
+        id: prodId,
+        type: isPicked ? 'picked' : 'returned'
+      };
 
-      const dot = document.createElement('div');
-      dot.className = 'fly-to-cart-dot';
-      dot.textContent = '+1';
-      const startX = srcRect.left + srcRect.width * 0.5 - 13;
-      const startY = srcRect.top + srcRect.height * 0.5 - 13;
-      const dx = (dstRect.left + dstRect.width * 0.5 - 13) - startX;
-      const dy = (dstRect.top + dstRect.height * 0.5 - 13) - startY;
-
-      dot.style.left = startX + 'px';
-      dot.style.top = startY + 'px';
-      dot.style.setProperty('--dx', dx + 'px');
-      dot.style.setProperty('--dy', dy + 'px');
-      document.body.appendChild(dot);
-      setTimeout(() => dot.remove(), 580);
-    }
-
-    function spawnCardFloatingPlus(cardEl) {
+      const cardEl = document.querySelector(`#pos-product-grid [data-prod-id="${CSS.escape(prodId)}"]`);
       if (!cardEl) return;
-      const plusEl = document.createElement('span');
-      plusEl.className = 'floating-plus';
-      plusEl.textContent = '+1';
-      cardEl.appendChild(plusEl);
+
+      cardEl.classList.remove('just-picked', 'just-returned');
+      void cardEl.offsetWidth;
+      cardEl.classList.add(isPicked ? 'just-picked' : 'just-returned');
+
+      const tag = document.createElement('span');
+      tag.className = `stock-delta-tag ${isPicked ? 'is-minus' : 'is-plus'}`;
+      tag.textContent = isPicked ? `${deltaAmount}` : `+${deltaAmount}`;
+      cardEl.appendChild(tag);
       setTimeout(() => {
-        if (plusEl.parentNode) plusEl.remove();
-      }, 660);
+        if (tag.parentNode) tag.remove();
+      }, 560);
+
+      clearTimeout(flashResetTimer);
+      flashResetTimer = setTimeout(() => {
+        const latestCard = document.querySelector(`#pos-product-grid [data-prod-id="${CSS.escape(prodId)}"]`);
+        if (latestCard) {
+          latestCard.classList.remove('just-picked', 'just-returned');
+        }
+        activeCardFeedback = null;
+      }, 280);
     }
 
-    function addToCart(prodId, cardEl = null) {
+    function addToCart(prodId) {
       const prod = appState.products.find(p => p.id === prodId);
       if (!prod) return;
       if (prod.stock <= 0) {
@@ -2540,30 +2458,11 @@
       } else {
         cart.push({ id: prod.id, name: prod.name, price: prod.price, cost: prod.cost, qty: 1 });
       }
-      lastAddedCartId = prodId;
-      recentlyFlashedProductId = prodId;
+      lastCartAction = { id: prodId, type: 'add' };
       pendingTxAttempt = null;
 
-      if (cardEl) {
-        spawnFlyToCartParticle(cardEl);
-      }
-
-      renderPOS({ animateTotal: true });
-
-      // Picu kilatan hijau + "+1" melayang pada kartu yang baru dirender ulang
-      const refreshedCard = document.querySelector(`#pos-product-grid [data-prod-id="${CSS.escape(prodId)}"]`);
-      if (refreshedCard) {
-        refreshedCard.classList.remove('just-added');
-        void refreshedCard.offsetWidth;
-        refreshedCard.classList.add('just-added');
-        spawnCardFloatingPlus(refreshedCard);
-
-        clearTimeout(flashResetTimer);
-        flashResetTimer = setTimeout(() => {
-          refreshedCard.classList.remove('just-added');
-          recentlyFlashedProductId = null;
-        }, 340);
-      }
+      renderPOS();
+      triggerProductCardFeedback(prodId, -1);
     }
 
     function updateCartQty(prodId, delta) {
@@ -2571,25 +2470,35 @@
       if (idx === -1) return;
       const prod = appState.products.find(p => p.id === prodId);
       const newQty = cart[idx].qty + delta;
+      let stockChangedBy = 0;
+
       if (newQty <= 0) {
+        stockChangedBy = cart[idx].qty; // stok kembali ke rak (+1)
         cart.splice(idx, 1);
       } else if (prod && newQty <= prod.stock) {
         cart[idx].qty = newQty;
-        if (delta > 0) lastAddedCartId = prodId;
+        stockChangedBy = -delta; // delta +1 => stok -1; delta -1 => stok +1
+        lastCartAction = { id: prodId, type: delta > 0 ? 'add' : 'remove' };
       } else {
         showToast('Jumlah melebihi stok yang tersedia.', 'warning');
       }
+
       pendingTxAttempt = null;
-      renderPOS({ animateTotal: delta > 0 });
+      renderPOS();
+      if (stockChangedBy !== 0) {
+        triggerProductCardFeedback(prodId, stockChangedBy);
+      }
     }
 
     function clearCart() {
       if (cart.length === 0) return;
+      const returnedItems = cart.map(c => ({ id: c.id, qty: c.qty }));
       cart = [];
       pendingTxAttempt = null;
-      recentlyFlashedProductId = null;
+      lastCartAction = null;
       document.getElementById('pos-cash-received').value = '';
       renderPOS();
+      returnedItems.forEach(item => triggerProductCardFeedback(item.id, item.qty));
     }
 
     function getCartTotal() {
@@ -2724,12 +2633,6 @@
           updateSyncBadge('synced');
 
           const dupNote = rpcRes.duplicate ? ' (terkonfirmasi dari percobaan sebelumnya)' : '';
-          const checkoutBtn = document.getElementById('btn-checkout');
-          if (checkoutBtn) {
-            checkoutBtn.classList.remove('checkout-flash');
-            void checkoutBtn.offsetWidth;
-            checkoutBtn.classList.add('checkout-flash');
-          }
           showToast(`Transaksi ${txId} selesai${dupNote}! Kembalian: ${formatRp(confirmedChange)}.`, 'success');
           openReceiptModal(txId);
         } catch (err) {
@@ -2791,11 +2694,6 @@
         pendingTxAttempt = null;
         document.getElementById('pos-cash-received').value = '';
         await saveState();
-        if (guestBtn) {
-          guestBtn.classList.remove('checkout-flash');
-          void guestBtn.offsetWidth;
-          guestBtn.classList.add('checkout-flash');
-        }
         showToast(`Transaksi ${txId} selesai! Kembalian: ${formatRp(changeAmount)}.`, 'success');
         openReceiptModal(txId);
       } finally {
@@ -2960,7 +2858,7 @@
       a.href = url;
       a.download = `backup-biztrack-${currentSession.username.toLowerCase()}-${getLocalDateISO()}.json`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('File cadangan data toko berhasil diunduh.', 'success');
     }
 
@@ -3014,10 +2912,16 @@
         return showToast('Belum ada data transaksi penjualan untuk diekspor.', 'warning');
       }
       let csv = 'ID Transaksi,Waktu,Item Terjual,Total Omzet,Estimasi Laba\n';
+      const csvSafe = value => {
+        const text = String(value ?? '');
+        // Cegah teks yang diawali karakter formula dieksekusi spreadsheet.
+        const protectedText = /^[\s\u0000-\u001f]*[=+\-@]/.test(text) ? `'${text}` : text;
+        return protectedText.replace(/"/g, '""');
+      };
       appState.sales.forEach(s => {
-        const itemStr = s.items.map(i => `${i.name} (${i.qty}x)`).join('; ').replace(/"/g, '""');
-        const safeId = String(s.id).replace(/"/g, '""');
-        const safeDate = String(s.date).replace(/"/g, '""');
+        const itemStr = s.items.map(i => `${csvSafe(i.name)} (${i.qty}x)`).join('; ');
+        const safeId = csvSafe(s.id);
+        const safeDate = csvSafe(s.date);
         csv += `"${safeId}","${safeDate}","${itemStr}",${s.total},${s.profit}\n`;
       });
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -3026,7 +2930,7 @@
       a.href = url;
       a.download = `laporan-penjualan-${getLocalDateISO()}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('File laporan penjualan berhasil diunduh (bisa dibuka di Excel).', 'success');
     }
 
@@ -3118,8 +3022,8 @@
               }">${p.stock}</span>
             </td>
             <td class="py-3.5 px-4 text-right space-x-3">
-              <button type="button" onclick="openProductModal('${escapeHTML(p.id)}')" class="text-[#2563EB] hover:text-[#1D4ED8] hover:underline text-xs font-semibold">Edit</button>
-              <button type="button" onclick="deleteProduct('${escapeHTML(p.id)}')" class="text-[#DC2626] hover:underline text-xs font-semibold">Hapus</button>
+              <button type="button" data-action="edit-product" data-id="${escapeHTML(p.id)}" class="text-[#2563EB] hover:text-[#1D4ED8] hover:underline text-xs font-semibold">Edit</button>
+              <button type="button" data-action="delete-product" data-id="${escapeHTML(p.id)}" class="text-[#DC2626] hover:underline text-xs font-semibold">Hapus</button>
             </td>
           </tr>`).join('')
         : `<tr><td colspan="7" class="py-10 text-center text-[#64748B] bg-white">${
@@ -3172,8 +3076,8 @@
             <td class="py-3.5 px-4 font-semibold text-[#0F172A]">${formatRp(s.total)}</td>
             <td class="py-3.5 px-4 font-semibold text-[#16A34A]">${formatRp(s.profit)}</td>
             <td class="py-3.5 px-4 text-right space-x-2.5 whitespace-nowrap">
-              <button type="button" onclick="openReceiptModal('${escapeHTML(s.id)}')" class="text-[#2563EB] hover:text-[#1D4ED8] hover:underline text-xs font-semibold">Struk</button>
-              <button type="button" onclick="voidTransaction('${escapeHTML(s.id)}')" class="text-[#DC2626] hover:underline text-xs font-semibold">Batal</button>
+              <button type="button" data-action="open-receipt" data-id="${escapeHTML(s.id)}" class="text-[#2563EB] hover:text-[#1D4ED8] hover:underline text-xs font-semibold">Struk</button>
+              <button type="button" data-action="void-transaction" data-id="${escapeHTML(s.id)}" class="text-[#DC2626] hover:underline text-xs font-semibold">Batal</button>
             </td>
           </tr>`).join('')
         : `<tr><td colspan="6" class="py-10 text-center text-[#64748B] bg-white">${
@@ -3185,7 +3089,7 @@
       renderPOS();
     }
 
-    function renderPOS({ animateTotal = false } = {}) {
+    function renderPOS() {
       const q = (document.getElementById('pos-search')?.value || '').toLowerCase();
       const filtered = appState.products.filter(p =>
         p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)
@@ -3197,10 +3101,12 @@
         ? filtered.map(p => {
           const inCartQty = cartQtyMap.get(p.id) || 0;
           const remainingStock = Math.max(0, p.stock - inCartQty);
-          const isFlashed = p.id === recentlyFlashedProductId;
+          const feedbackClass = activeCardFeedback && activeCardFeedback.id === p.id
+            ? (activeCardFeedback.type === 'picked' ? 'just-picked' : 'just-returned')
+            : '';
           return `
-          <div data-prod-id="${escapeHTML(p.id)}" onclick="addToCart('${escapeHTML(p.id)}', this)"
-            class="cursor-pointer card-surface ${inCartQty > 0 ? 'in-cart-card' : ''} ${isFlashed ? 'just-added' : ''} p-4 rounded-xl flex justify-between items-start gap-3">
+          <div data-prod-id="${escapeHTML(p.id)}" data-action="add-to-cart" data-id="${escapeHTML(p.id)}"
+            class="cursor-pointer card-surface ${inCartQty > 0 ? 'in-cart-card' : ''} ${feedbackClass} p-4 rounded-xl flex justify-between items-start gap-3">
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <p class="text-[11px] font-mono text-[#64748B]">${escapeHTML(p.sku)}</p>
@@ -3210,7 +3116,7 @@
               <p class="text-[#2563EB] font-bold text-sm mt-1">${formatRp(p.price)}</p>
             </div>
             <div class="flex flex-col items-end gap-1 flex-shrink-0">
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg ${
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg tabular-nums ${
                 remainingStock > 0
                   ? 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A]'
                   : 'bg-red-50 text-[#DC2626] border border-red-200'
@@ -3222,47 +3128,66 @@
         : '<div class="col-span-2 card-surface p-8 rounded-xl text-center text-sm text-[#64748B]">Produk tidak ditemukan.</div>';
 
       document.getElementById('pos-cart-items').innerHTML = cart.length
-        ? cart.map(c => `
-          <div class="${c.id === lastAddedCartId ? 'cart-item-highlight' : ''} flex items-center justify-between gap-2 py-1.5 border-b border-[#CBD5E1]">
+        ? cart.map(c => {
+          const rowAnimClass = lastCartAction && lastCartAction.id === c.id
+            ? (lastCartAction.type === 'add' ? 'cart-item-added' : 'cart-item-removed')
+            : '';
+          return `
+          <div class="${rowAnimClass} flex items-center justify-between gap-2 py-1.5 border-b border-[#CBD5E1]">
             <div class="min-w-0">
               <p class="font-medium text-[#0F172A] text-xs truncate">${escapeHTML(c.name)}</p>
               <p class="text-xs text-[#64748B]">${formatRp(c.price)} x ${c.qty}</p>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
-              <button type="button" onclick="updateCartQty('${escapeHTML(c.id)}', -1)" class="w-6 h-6 rounded bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A]">-</button>
-              <span class="text-xs font-semibold w-5 text-center text-[#0F172A]">${c.qty}</span>
-              <button type="button" onclick="updateCartQty('${escapeHTML(c.id)}', 1)" class="w-6 h-6 rounded bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A]">+</button>
+              <button type="button" data-action="update-cart-qty" data-id="${escapeHTML(c.id)}" data-delta="-1" class="w-6 h-6 rounded bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A]">-</button>
+              <span class="text-xs font-semibold w-5 text-center text-[#0F172A] tabular-nums">${c.qty}</span>
+              <button type="button" data-action="update-cart-qty" data-id="${escapeHTML(c.id)}" data-delta="1" class="w-6 h-6 rounded bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A]">+</button>
             </div>
-          </div>`).join('')
+          </div>`;
+        }).join('')
         : '<div class="p-3 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] text-center text-xs text-[#64748B]">Keranjang kosong.</div>';
 
-      lastAddedCartId = null;
+      lastCartAction = null;
 
       const total = getCartTotal();
-      const totalEl = document.getElementById('pos-total');
-      totalEl.textContent = formatRp(total);
-      if (animateTotal) {
-        totalEl.classList.remove('value-bump');
-        void totalEl.offsetWidth;
-        totalEl.classList.add('value-bump');
-      }
+      document.getElementById('pos-total').textContent = formatRp(total);
       updateChange();
     }
 
-    document.addEventListener('pointerdown', (e) => {
-      const target = e.target.closest('.btn-primary, .nav-btn, #tab-settings button, #tab-settings label');
-      if (!target || target.disabled) return;
-      const rect = target.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height);
-      const wave = document.createElement('span');
-      wave.className = 'ui-ripple-wave';
-      wave.style.width = size + 'px';
-      wave.style.height = size + 'px';
-      wave.style.left = (e.clientX - rect.left) + 'px';
-      wave.style.top = (e.clientY - rect.top) + 'px';
-      target.appendChild(wave);
-      setTimeout(() => wave.remove(), 560);
-    }, { passive: true });
+    // Delegasi klik untuk elemen dinamis. ID hanya dibaca sebagai data,
+    // tidak pernah disisipkan ke dalam kode JavaScript inline.
+    document.addEventListener('click', (event) => {
+      const actionEl = event.target.closest('[data-action]');
+      if (!actionEl) return;
+
+      const action = actionEl.dataset.action;
+      const id = actionEl.dataset.id;
+
+      switch (action) {
+        case 'edit-product':
+          openProductModal(id);
+          break;
+        case 'delete-product':
+          deleteProduct(id);
+          break;
+        case 'open-receipt':
+          openReceiptModal(id);
+          break;
+        case 'void-transaction':
+          voidTransaction(id);
+          break;
+        case 'add-to-cart':
+          addToCart(id);
+          break;
+        case 'update-cart-qty': {
+          const delta = Number(actionEl.dataset.delta);
+          if (delta === -1 || delta === 1) updateCartQty(id, delta);
+          break;
+        }
+      }
+    });
+
+
 
     // =========================================================================
     // 12. INITIALIZATION ON PAGE LOAD
