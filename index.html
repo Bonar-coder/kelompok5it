@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StockBiz – Manajemen Stok & Kasir</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     :root {
@@ -60,6 +61,10 @@
     .btn-primary:hover {
       background-color: #1D4ED8;
     }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
     .input-surface {
       background-color: #FFFFFF;
       border: 1px solid #CBD5E1;
@@ -112,18 +117,15 @@
   <!-- AUTHENTICATION GATEWAY (LOGIN / REGISTER / GUEST) -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-[#F1F5F9]">
     <div class="w-full max-w-md space-y-6">
-      <!-- Brand Header -->
       <div class="text-center space-y-2">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#2563EB] text-white font-bold text-2xl shadow-sm">
           S
         </div>
         <h1 class="text-2xl font-bold text-[#0F172A] tracking-tight">StockBiz</h1>
-        <p class="text-sm text-[#64748B]">Manajemen Inventaris & Kasir Lokal Multiuser</p>
+        <p class="text-sm text-[#64748B]">Manajemen Inventaris & Kasir Cloud Multiuser</p>
       </div>
 
-      <!-- Auth Card -->
       <div class="card-surface rounded-2xl overflow-hidden shadow-md">
-        <!-- Mode Switcher Tabs -->
         <div class="grid grid-cols-2 border-b border-[#CBD5E1] bg-[#E2E8F0]">
           <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-3.5 text-sm font-semibold text-[#2563EB] bg-white border-b-2 border-[#2563EB] transition">
             Masuk Akun
@@ -134,7 +136,6 @@
         </div>
 
         <div class="p-6 space-y-5 bg-white">
-          <!-- Error / Info Alert Box -->
           <div id="auth-feedback" class="hidden rounded-lg p-3 text-xs font-medium border"></div>
 
           <!-- LOGIN FORM -->
@@ -149,8 +150,8 @@
               <input type="password" id="login-password" autocomplete="current-password" placeholder="Masukkan password"
                 class="input-surface w-full px-3.5 py-2.5 rounded-lg text-sm transition" />
             </div>
-            <button type="submit" class="btn-primary w-full font-semibold py-2.5 rounded-lg text-sm shadow-sm transition">
-              Masuk ke Workspace
+            <button type="submit" id="btn-login-submit" class="btn-primary w-full font-semibold py-2.5 rounded-lg text-sm shadow-sm transition">
+              Masuk ke Workspace Cloud
             </button>
           </form>
 
@@ -163,7 +164,7 @@
             </div>
             <div>
               <label for="reg-password" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Password</label>
-              <input type="password" id="reg-password" autocomplete="new-password" placeholder="Minimal 4 karakter"
+              <input type="password" id="reg-password" autocomplete="new-password" placeholder="Minimal 6 karakter"
                 class="input-surface w-full px-3.5 py-2.5 rounded-lg text-sm transition" />
             </div>
             <div>
@@ -171,12 +172,11 @@
               <input type="password" id="reg-confirm" autocomplete="new-password" placeholder="Ulangi password"
                 class="input-surface w-full px-3.5 py-2.5 rounded-lg text-sm transition" />
             </div>
-            <button type="submit" class="btn-primary w-full font-semibold py-2.5 rounded-lg text-sm shadow-sm transition">
-              Daftar & Buat Workspace
+            <button type="submit" id="btn-register-submit" class="btn-primary w-full font-semibold py-2.5 rounded-lg text-sm shadow-sm transition">
+              Daftar & Buat Workspace Cloud
             </button>
           </form>
 
-          <!-- Divider & Guest Option -->
           <div class="relative flex py-1 items-center">
             <div class="flex-grow border-t border-[#CBD5E1]"></div>
             <span class="flex-shrink mx-3 text-xs text-[#64748B]">atau tanpa akun</span>
@@ -185,13 +185,13 @@
 
           <button type="button" onclick="handleGuestLogin()"
             class="w-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] font-semibold py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-2">
-            <span>Masuk sebagai Guest</span>
+            <span>Masuk sebagai Guest (Lokal)</span>
           </button>
         </div>
       </div>
 
       <p class="text-center text-xs text-[#64748B] leading-relaxed">
-        Data disimpan terpisah per pengguna di penyimpanan lokal browser perangkat ini. Gunakan fitur ekspor backup secara berkala.
+        Akun terdaftar disinkronkan secara otomatis ke server cloud Supabase sehingga dapat diakses dari perangkat mana saja.
       </p>
     </div>
   </div>
@@ -199,7 +199,7 @@
   <!-- MAIN WORKSPACE APP (HIDDEN UNTIL AUTHENTICATED) -->
   <div id="app-workspace" class="hidden min-h-screen flex-col md:flex-row w-full bg-[#F1F5F9]">
 
-    <!-- Sidebar Navigasi (#E2E8F0) -->
+    <!-- Sidebar Navigasi -->
     <aside class="no-print app-sidebar w-full md:w-64 bg-[#E2E8F0] border-b md:border-b-0 md:border-r border-[#CBD5E1] flex-shrink-0 flex flex-col justify-between">
       <div>
         <div class="p-5 border-b border-[#CBD5E1] flex items-center justify-between bg-[#E2E8F0]">
@@ -210,7 +210,7 @@
               <p id="sidebar-store-name" class="text-xs text-[#475569] truncate font-medium">Toko Anda</p>
             </div>
           </div>
-          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#16A34A] border border-[#CBD5E1] flex-shrink-0">Lokal</span>
+          <span id="sync-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#16A34A] border border-[#CBD5E1] flex-shrink-0">Cloud</span>
         </div>
 
         <nav class="p-3 flex md:flex-col gap-1.5 overflow-x-auto">
@@ -243,7 +243,7 @@
           </div>
           <div class="min-w-0">
             <p id="active-user-label" class="text-xs font-semibold text-[#0F172A] truncate">Pengguna</p>
-            <p id="active-user-role" class="text-[11px] text-[#475569]">Akun Terdaftar</p>
+            <p id="active-user-role" class="text-[11px] text-[#475569]">Akun Cloud</p>
           </div>
         </div>
         <button type="button" onclick="handleLogout()"
@@ -253,7 +253,7 @@
       </div>
     </aside>
 
-    <!-- Konten Utama (#F1F5F9) -->
+    <!-- Konten Utama -->
     <main class="app-bg-main flex-1 p-4 sm:p-6 md:p-8 max-w-6xl mx-auto w-full bg-[#F1F5F9]">
 
       <!-- 1. DASHBOARD -->
@@ -487,7 +487,7 @@
       <section id="tab-settings" class="tab-content hidden space-y-6">
         <div class="card-surface rounded-xl p-5">
           <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A]">Pengaturan & Manajemen Data</h2>
-          <p class="text-sm text-[#64748B] mt-0.5">Atur identitas toko, muat data contoh, dan cadangkan database lokal</p>
+          <p class="text-sm text-[#64748B] mt-0.5">Atur identitas toko, sinkronisasi cloud, dan cadangkan database</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -503,9 +503,12 @@
           </div>
 
           <div class="card-surface p-6 rounded-xl space-y-4">
-            <h3 class="font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-3">Simulasi & Cadangan Data (Backup)</h3>
-            <p class="text-xs text-[#64748B] leading-relaxed">Data ini terisolasi khusus untuk sesi pengguna yang sedang aktif. Gunakan ekspor JSON untuk menyimpan cadangan ke perangkat Anda.</p>
+            <h3 class="font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-3">Sinkronisasi Cloud & Cadangan (Backup)</h3>
+            <p class="text-xs text-[#64748B] leading-relaxed">Akun terdaftar otomatis tersimpan ke server Supabase. Gunakan tombol di bawah untuk memuat ulang data cloud atau ekspor JSON.</p>
             <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" onclick="manualCloudPull()" id="btn-manual-sync" class="bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+                Tarik Data Terbaru dari Cloud
+              </button>
               <button type="button" onclick="loadDemoData()" class="bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#2563EB] border border-[#CBD5E1] px-3.5 py-2 rounded-lg text-xs font-semibold transition">
                 Muat Data Contoh Sistem
               </button>
@@ -583,9 +586,12 @@
 
   <script>
     // =========================================================================
-    // 1. CONSTANTS & STORAGE KEYS (ISOLATED PER USER)
+    // 1. SUPABASE CLOUD CONFIGURATION & STORAGE KEYS
     // =========================================================================
-    const USERS_REGISTRY_KEY = 'stockbiz_users_registry_v2';
+    const SUPABASE_URL = 'https://vqdbqsukxvcvecsltwfs.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_qjoCvB3fxylbvGo0tp0t3g_foIJb4rY';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const ACTIVE_SESSION_KEY = 'stockbiz_active_session_v2';
     const USER_DATA_PREFIX = 'stockbiz_workspace_data_v2_';
 
@@ -602,8 +608,32 @@
       };
     }
 
+    function usernameToInternalEmail(username) {
+      return `${username.toLowerCase().trim()}@stockbiz.local`;
+    }
+
+    function updateSyncBadge(status) {
+      const badge = document.getElementById('sync-status-badge');
+      if (!badge) return;
+      if (currentSession && currentSession.type === 'guest') {
+        badge.textContent = 'Lokal';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#64748B] border border-[#CBD5E1] flex-shrink-0';
+        return;
+      }
+      if (status === 'syncing') {
+        badge.textContent = 'Sync...';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-[#F59E0B] border border-amber-200 flex-shrink-0';
+      } else if (status === 'error') {
+        badge.textContent = 'Offline';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-[#DC2626] border border-red-200 flex-shrink-0';
+      } else {
+        badge.textContent = 'Cloud ✓';
+        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-[#16A34A] border border-emerald-200 flex-shrink-0';
+      }
+    }
+
     // =========================================================================
-    // 2. SECURITY HELPERS (HTML ESCAPING & PASSWORD HASHING)
+    // 2. SECURITY & FORMATTING HELPERS
     // =========================================================================
     function escapeHTML(str) {
       if (str === null || str === undefined) return '';
@@ -613,39 +643,6 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
-    }
-
-    function generateSalt(length = 16) {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-      let salt = '';
-      if (window.crypto && window.crypto.getRandomValues) {
-        const arr = new Uint8Array(length);
-        window.crypto.getRandomValues(arr);
-        for (let i = 0; i < length; i++) salt += chars[arr[i] % chars.length];
-      } else {
-        for (let i = 0; i < length; i++) salt += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return salt;
-    }
-
-    async function hashPassword(password, salt) {
-      const input = `${salt}:${password}`;
-      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-        const encoder = new TextEncoder();
-        const data = encoder.encode(input);
-        const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return 'sha256$' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      for (let i = 0, ch; i < input.length; i++) {
-        ch = input.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return 'fb$' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
     }
 
     function getLocalDateISO(dateObj = new Date()) {
@@ -726,22 +723,8 @@
     }
 
     // =========================================================================
-    // 4. MULTIUSER AUTHENTICATION & SESSION MANAGEMENT
+    // 4. SUPABASE CLOUD AUTHENTICATION & SESSION MANAGEMENT
     // =========================================================================
-    function getUsersRegistry() {
-      try {
-        const raw = localStorage.getItem(USERS_REGISTRY_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveUsersRegistry(users) {
-      localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(users));
-    }
-
     function switchAuthMode(mode) {
       const loginTab = document.getElementById('auth-tab-login');
       const regTab = document.getElementById('auth-tab-register');
@@ -783,57 +766,68 @@
       const password = document.getElementById('reg-password').value;
       const confirm = document.getElementById('reg-confirm').value;
 
-      if (!rawUsername) {
-        return showAuthFeedback('Username tidak boleh kosong.');
-      }
-      if (rawUsername.length < 3) {
-        return showAuthFeedback('Username minimal harus 3 karakter.');
-      }
+      if (!rawUsername) return showAuthFeedback('Username tidak boleh kosong.');
+      if (rawUsername.length < 3) return showAuthFeedback('Username minimal harus 3 karakter.');
       if (!/^[a-zA-Z0-9_.-]+$/.test(rawUsername)) {
         return showAuthFeedback('Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.');
       }
-      if (!password) {
-        return showAuthFeedback('Password tidak boleh kosong.');
+      if (rawUsername.toLowerCase() === 'guest') {
+        return showAuthFeedback('Username "guest" tidak diperbolehkan.');
       }
-      if (password.length < 4) {
-        return showAuthFeedback('Password minimal harus 4 karakter.');
+      if (!password || password.length < 6) {
+        return showAuthFeedback('Password minimal harus 6 karakter.');
       }
       if (password !== confirm) {
         return showAuthFeedback('Password dan konfirmasi password tidak cocok.');
       }
 
-      const users = getUsersRegistry();
-      const normalized = rawUsername.toLowerCase();
-      if (normalized === 'guest' || users.some(u => u.normalizedUsername === normalized)) {
-        return showAuthFeedback('Username sudah digunakan. Silakan pilih username lain.');
+      const btn = document.getElementById('btn-register-submit');
+      btn.disabled = true;
+      btn.textContent = 'Mendaftarkan ke Cloud...';
+
+      try {
+        const email = usernameToInternalEmail(rawUsername);
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { data: { username: rawUsername } }
+        });
+
+        if (error) {
+          const msg = error.message.toLowerCase().includes('already registered')
+            ? 'Username sudah digunakan. Silakan pilih username lain.'
+            : error.message;
+          return showAuthFeedback(msg);
+        }
+
+        if (!data.user) {
+          return showAuthFeedback('Pendaftaran gagal diproses oleh server.');
+        }
+
+        const initialWorkspace = getDefaultWorkspaceState(`Toko ${rawUsername}`);
+        await supabaseClient.from('stockbiz_workspaces').upsert({
+          user_id: data.user.id,
+          username: rawUsername,
+          workspace_data: initialWorkspace,
+          updated_at: new Date().toISOString()
+        });
+
+        document.getElementById('reg-username').value = '';
+        document.getElementById('reg-password').value = '';
+        document.getElementById('reg-confirm').value = '';
+
+        await activateSession({
+          type: 'user',
+          username: rawUsername,
+          storageId: data.user.id
+        });
+        showToast(`Akun cloud "${rawUsername}" berhasil dibuat!`, 'success');
+      } catch (err) {
+        showAuthFeedback('Koneksi gagal: ' + (err.message || 'Periksa jaringan internet Anda.'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Daftar & Buat Workspace Cloud';
       }
-
-      const salt = generateSalt();
-      const passwordHash = await hashPassword(password, salt);
-      const userId = 'usr_' + Date.now() + '_' + generateSalt(6);
-
-      users.push({
-        userId,
-        username: rawUsername,
-        normalizedUsername: normalized,
-        salt,
-        passwordHash,
-        createdAt: new Date().toISOString()
-      });
-      saveUsersRegistry(users);
-
-      localStorage.setItem(USER_DATA_PREFIX + userId, JSON.stringify(getDefaultWorkspaceState(`Toko ${rawUsername}`)));
-
-      document.getElementById('reg-username').value = '';
-      document.getElementById('reg-password').value = '';
-      document.getElementById('reg-confirm').value = '';
-
-      activateSession({
-        type: 'user',
-        username: rawUsername,
-        storageId: userId
-      });
-      showToast(`Akun "${rawUsername}" berhasil dibuat dan masuk.`, 'success');
     }
 
     async function handleLogin(event) {
@@ -847,64 +841,77 @@
         return showAuthFeedback('Masukkan username dan password Anda.');
       }
 
-      const users = getUsersRegistry();
-      const normalized = rawUsername.toLowerCase();
-      const user = users.find(u => u.normalizedUsername === normalized);
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
+      btn.textContent = 'Menghubungkan ke Cloud...';
 
-      if (!user) {
-        return showAuthFeedback('Username tidak ditemukan atau password salah.');
+      try {
+        const email = usernameToInternalEmail(rawUsername);
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error || !data.user) {
+          return showAuthFeedback('Username tidak ditemukan atau password salah.');
+        }
+
+        const displayUsername = data.user.user_metadata?.username || rawUsername;
+        document.getElementById('login-password').value = '';
+
+        await activateSession({
+          type: 'user',
+          username: displayUsername,
+          storageId: data.user.id
+        });
+        showToast(`Selamat datang kembali, ${displayUsername}.`, 'success');
+      } catch (err) {
+        showAuthFeedback('Gagal terhubung ke server: ' + (err.message || 'Periksa internet Anda.'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Workspace Cloud';
       }
-
-      const computedHash = await hashPassword(password, user.salt);
-      if (computedHash !== user.passwordHash) {
-        return showAuthFeedback('Username tidak ditemukan atau password salah.');
-      }
-
-      document.getElementById('login-password').value = '';
-
-      activateSession({
-        type: 'user',
-        username: user.username,
-        storageId: user.userId
-      });
-      showToast(`Selamat datang kembali, ${user.username}.`, 'success');
     }
 
-    function handleGuestLogin() {
+    async function handleGuestLogin() {
       hideAuthFeedback();
-      activateSession({
+      await activateSession({
         type: 'guest',
         username: 'Guest',
         storageId: 'guest_isolated_workspace'
       });
-      showToast('Masuk dalam mode Guest. Data tersimpan terpisah dari akun terdaftar.', 'info');
+      showToast('Masuk dalam mode Guest (penyimpanan lokal browser).', 'info');
     }
 
-    function activateSession(sessionObj) {
+    async function activateSession(sessionObj) {
       currentSession = sessionObj;
       localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(sessionObj));
       cart = [];
 
       document.getElementById('active-user-label').textContent = sessionObj.username;
-      document.getElementById('active-user-role').textContent = sessionObj.type === 'guest' ? 'Sesi Guest (Terisolasi)' : 'Akun Terdaftar';
+      document.getElementById('active-user-role').textContent = sessionObj.type === 'guest' ? 'Sesi Guest (Lokal)' : 'Akun Cloud Supabase';
       document.getElementById('user-avatar').textContent = sessionObj.username.charAt(0).toUpperCase();
 
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-workspace').classList.remove('hidden');
       document.getElementById('app-workspace').classList.add('flex');
 
-      loadState();
+      await loadState();
       switchTab('dashboard');
     }
 
     async function handleLogout() {
       const confirmed = await showConfirmDialog({
         title: 'Keluar dari Sesi Aktif?',
-        message: 'Data Anda tetap tersimpan aman di browser ini dan dapat diakses kembali saat login ulang.',
+        message: 'Data Anda sudah tersimpan aman dan dapat diakses kembali saat login ulang.',
         confirmLabel: 'Keluar',
         danger: false
       });
       if (!confirmed) return;
+
+      if (currentSession && currentSession.type === 'user') {
+        await supabaseClient.auth.signOut().catch(() => {});
+      }
 
       localStorage.removeItem(ACTIVE_SESSION_KEY);
       currentSession = null;
@@ -921,7 +928,7 @@
     }
 
     // =========================================================================
-    // 5. USER-SCOPED STATE PERSISTENCE (LOAD & SAVE)
+    // 5. CLOUD & LOCAL WORKSPACE PERSISTENCE (LOAD & SAVE)
     // =========================================================================
     function getActiveStorageKey() {
       if (!currentSession || !currentSession.storageId) return null;
@@ -974,7 +981,7 @@
       return { storeName, products, stockLogs, sales };
     }
 
-    function loadState() {
+    async function loadState() {
       const key = getActiveStorageKey();
       if (!key) return;
 
@@ -982,27 +989,100 @@
         ? 'Toko Guest'
         : `Toko ${currentSession.username}`;
 
-      const saved = localStorage.getItem(key);
-      if (saved) {
+      // 1. Muat cache lokal lebih dulu agar layar tampil instan
+      const savedLocal = localStorage.getItem(key);
+      if (savedLocal) {
         try {
-          const parsed = JSON.parse(saved);
-          const validated = validateWorkspaceSchema(parsed);
+          const validated = validateWorkspaceSchema(JSON.parse(savedLocal));
           appState = validated || getDefaultWorkspaceState(defaultLabel);
         } catch {
           appState = getDefaultWorkspaceState(defaultLabel);
         }
       } else {
         appState = getDefaultWorkspaceState(defaultLabel);
-        localStorage.setItem(key, JSON.stringify(appState));
       }
       renderAll();
+
+      // 2. Jika akun terdaftar, tarik data terbaru dari Supabase Cloud
+      if (currentSession.type === 'user') {
+        updateSyncBadge('syncing');
+        try {
+          const { data, error } = await supabaseClient
+            .from('stockbiz_workspaces')
+            .select('workspace_data')
+            .eq('user_id', currentSession.storageId)
+            .maybeSingle();
+
+          if (error) throw error;
+
+          if (data && data.workspace_data) {
+            const validatedCloud = validateWorkspaceSchema(data.workspace_data);
+            if (validatedCloud) {
+              appState = validatedCloud;
+              localStorage.setItem(key, JSON.stringify(appState));
+              renderAll();
+            }
+          } else {
+            // Inisialisasi baris cloud jika belum ada
+            await supabaseClient.from('stockbiz_workspaces').upsert({
+              user_id: currentSession.storageId,
+              username: currentSession.username,
+              workspace_data: appState,
+              updated_at: new Date().toISOString()
+            });
+          }
+          updateSyncBadge('synced');
+        } catch (err) {
+          console.error('Cloud load error:', err);
+          updateSyncBadge('error');
+        }
+      } else {
+        updateSyncBadge('local');
+      }
     }
 
-    function saveState() {
+    async function saveState() {
       const key = getActiveStorageKey();
       if (!key) return;
+
+      // Simpan lokal segera sebagai cadangan offline
       localStorage.setItem(key, JSON.stringify(appState));
       renderAll();
+
+      // Sinkronkan ke Supabase Cloud jika bukan Guest
+      if (currentSession && currentSession.type === 'user') {
+        updateSyncBadge('syncing');
+        try {
+          const { error } = await supabaseClient
+            .from('stockbiz_workspaces')
+            .upsert({
+              user_id: currentSession.storageId,
+              username: currentSession.username,
+              workspace_data: appState,
+              updated_at: new Date().toISOString()
+            });
+
+          if (error) throw error;
+          updateSyncBadge('synced');
+        } catch (err) {
+          console.error('Cloud save error:', err);
+          updateSyncBadge('error');
+          showToast('Gagal menyinkronkan ke cloud (tersimpan lokal sementara).', 'warning');
+        }
+      }
+    }
+
+    async function manualCloudPull() {
+      if (!currentSession || currentSession.type !== 'user') {
+        return showToast('Mode Guest hanya menggunakan penyimpanan lokal.', 'info');
+      }
+      const btn = document.getElementById('btn-manual-sync');
+      btn.disabled = true;
+      btn.textContent = 'Menarik Data...';
+      await loadState();
+      btn.disabled = false;
+      btn.textContent = 'Tarik Data Terbaru dari Cloud';
+      showToast('Data workspace berhasil disinkronkan dari server Supabase.', 'success');
     }
 
     function switchTab(tabName) {
@@ -1067,8 +1147,8 @@
         ]
       };
       cart = [];
-      saveState();
-      showToast('Data contoh sistem berhasil dimuat ke sesi aktif.', 'success');
+      await saveState();
+      showToast('Data contoh sistem berhasil dimuat.', 'success');
     }
 
     async function resetAllData() {
@@ -1084,7 +1164,7 @@
       const defaultLabel = currentSession.type === 'guest' ? 'Toko Guest' : `Toko ${currentSession.username}`;
       appState = getDefaultWorkspaceState(defaultLabel);
       cart = [];
-      saveState();
+      await saveState();
       showToast('Seluruh data pada sesi ini telah dikosongkan.', 'info');
     }
 
@@ -1147,21 +1227,16 @@
       }
     }
 
-    function saveProduct() {
+    async function saveProduct() {
       const id = document.getElementById('prod-id').value;
       const sku = document.getElementById('prod-sku').value.trim();
       const category = document.getElementById('prod-category').value.trim() || 'Umum';
       const name = document.getElementById('prod-name').value.trim();
 
-      const rawCost = document.getElementById('prod-cost').value;
-      const rawPrice = document.getElementById('prod-price').value;
-      const rawStock = document.getElementById('prod-stock').value;
-      const rawMin = document.getElementById('prod-min').value;
-
-      const cost = Number(rawCost);
-      const price = Number(rawPrice);
-      const stock = Number(rawStock);
-      const minStock = Number(rawMin);
+      const cost = Number(document.getElementById('prod-cost').value);
+      const price = Number(document.getElementById('prod-price').value);
+      const stock = Number(document.getElementById('prod-stock').value);
+      const minStock = Number(document.getElementById('prod-min').value);
 
       if (!sku) return showToast('Kode SKU wajib diisi.', 'error');
       if (!name) return showToast('Nama produk wajib diisi.', 'error');
@@ -1246,7 +1321,7 @@
       }
 
       closeProductModal();
-      saveState();
+      await saveState();
     }
 
     async function deleteProduct(id) {
@@ -1263,14 +1338,14 @@
 
       appState.products = appState.products.filter(p => p.id !== id);
       cart = cart.filter(c => c.id !== id);
-      saveState();
+      await saveState();
       showToast(`Produk "${prod.name}" dihapus.`, 'info');
     }
 
     // =========================================================================
     // 8. STOCK MUTATIONS & CONSISTENT LOGGING
     // =========================================================================
-    function submitStockAdjustment() {
+    async function submitStockAdjustment() {
       const prodId = document.getElementById('stock-product-select').value;
       const type = document.getElementById('stock-type-select').value;
       const qty = Number(document.getElementById('stock-qty-input').value);
@@ -1307,7 +1382,7 @@
 
       document.getElementById('stock-qty-input').value = 1;
       document.getElementById('stock-note-input').value = '';
-      saveState();
+      await saveState();
       showToast(`Stok "${prod.name}" berhasil diperbarui (${type === 'IN' ? '+' : '-'}${qty}).`, 'success');
     }
 
@@ -1393,7 +1468,7 @@
       }
     }
 
-    function checkout() {
+    async function checkout() {
       if (cart.length === 0) {
         return showToast('Keranjang belanja masih kosong.', 'warning');
       }
@@ -1451,20 +1526,20 @@
 
       cart = [];
       document.getElementById('pos-cash-received').value = '';
-      saveState();
+      await saveState();
       showToast(`Transaksi ${txId} selesai! Kembalian: ${formatRp(changeAmount)}.`, 'success');
     }
 
     // =========================================================================
     // 10. SETTINGS, BACKUP, RESTORE & CSV EXPORT
     // =========================================================================
-    function saveStoreSettings() {
+    async function saveStoreSettings() {
       const name = document.getElementById('setting-store-name').value.trim();
       if (!name) {
         return showToast('Nama toko tidak boleh kosong.', 'error');
       }
       appState.storeName = name;
-      saveState();
+      await saveState();
       showToast('Identitas toko berhasil diperbarui.', 'success');
     }
 
@@ -1521,8 +1596,8 @@
 
           appState = validated;
           cart = [];
-          saveState();
-          showToast('Data backup berhasil dipulihkan ke sesi aktif.', 'success');
+          await saveState();
+          showToast('Data backup berhasil dipulihkan dan disinkronkan.', 'success');
         } catch {
           showToast('Gagal membaca file: format JSON tidak valid.', 'error');
         }
@@ -1552,7 +1627,7 @@
     }
 
     // =========================================================================
-    // 11. SAFE UI RENDERING (ESCAPED DYNAMIC STRINGS)
+    // 11. SAFE UI RENDERING
     // =========================================================================
     function renderAll() {
       if (!currentSession) return;
@@ -1560,7 +1635,6 @@
       document.getElementById('sidebar-store-name').textContent = appState.storeName;
       document.getElementById('setting-store-name').value = appState.storeName;
 
-      // Empty banner
       const emptyBanner = document.getElementById('empty-banner');
       if (appState.products.length === 0 && appState.sales.length === 0) {
         emptyBanner.classList.remove('hidden');
@@ -1568,7 +1642,6 @@
         emptyBanner.classList.add('hidden');
       }
 
-      // Dashboard metrics
       const todayISO = getLocalDateISO();
       const todaySales = appState.sales.filter(s => s.isoDate === todayISO);
       const todaySum = todaySales.reduce((a, b) => a + b.total, 0);
@@ -1604,7 +1677,6 @@
           </div>`).join('')
         : '<div class="p-3 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] text-xs text-[#64748B]">Belum ada transaksi penjualan.</div>';
 
-      // Products table
       document.getElementById('products-table-body').innerHTML = appState.products.length
         ? appState.products.map(p => `
           <tr class="hover:bg-[#F1F5F9]/70 transition">
@@ -1629,7 +1701,6 @@
           </tr>`).join('')
         : '<tr><td colspan="7" class="py-10 text-center text-[#64748B] bg-white">Belum ada produk. Klik "+ Tambah Produk" atau muat data contoh di Pengaturan.</td></tr>';
 
-      // Stock select & history
       const stockSelect = document.getElementById('stock-product-select');
       const prevSelected = stockSelect.value;
       stockSelect.innerHTML = appState.products.length
@@ -1656,7 +1727,6 @@
           </tr>`).join('')
         : '<tr><td colspan="5" class="py-10 text-center text-[#64748B] bg-white">Belum ada riwayat perubahan stok.</td></tr>';
 
-      // Reports table
       document.getElementById('reports-table-body').innerHTML = appState.sales.length
         ? appState.sales.map(s => `
           <tr class="hover:bg-[#F1F5F9]/70">
@@ -1716,19 +1786,19 @@
     // =========================================================================
     // 12. INITIALIZATION ON PAGE LOAD
     // =========================================================================
-    (function initApp() {
+    (async function initApp() {
       try {
         const savedSessionRaw = localStorage.getItem(ACTIVE_SESSION_KEY);
         if (savedSessionRaw) {
           const parsedSession = JSON.parse(savedSessionRaw);
           if (parsedSession && parsedSession.storageId && parsedSession.username) {
             if (parsedSession.type === 'guest') {
-              activateSession(parsedSession);
+              await activateSession(parsedSession);
               return;
             }
-            const users = getUsersRegistry();
-            if (users.some(u => u.userId === parsedSession.storageId)) {
-              activateSession(parsedSession);
+            const { data } = await supabaseClient.auth.getUser();
+            if (data && data.user && data.user.id === parsedSession.storageId) {
+              await activateSession(parsedSession);
               return;
             }
           }
