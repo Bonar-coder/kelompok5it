@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Payvora – Manajemen Stok & Kasir</title>
+  <title>BizTrack – Manajemen Stok & Kasir</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -235,6 +235,37 @@
       color: #1D4ED8 !important;
     }
 
+    /* Mobile Hamburger Drawer & Backdrop Transitions */
+    @media (max-width: 767px) {
+      #mobile-nav-drawer {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transform: translateY(-6px);
+        pointer-events: none;
+        transition:
+          max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.24s ease,
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #mobile-nav-drawer.mobile-menu-open {
+        max-height: 620px;
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+    }
+
+    #mobile-nav-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #mobile-nav-backdrop.mobile-backdrop-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
     @keyframes slideIn {
       from { transform: translateY(12px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
@@ -279,9 +310,9 @@
     <div class="w-full max-w-md space-y-6">
       <div class="text-center space-y-2">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#2563EB] text-white font-bold text-2xl shadow-sm">
-          P
+          B
         </div>
-        <h1 class="text-2xl font-bold text-[#0F172A] tracking-tight">Payvora</h1>
+        <h1 class="text-2xl font-bold text-[#0F172A] tracking-tight">BizTrack</h1>
         <p class="text-sm text-[#64748B]">Manajemen Inventaris & Kasir Cloud Multiuser</p>
       </div>
 
@@ -359,57 +390,89 @@
   <!-- MAIN WORKSPACE APP (HIDDEN UNTIL AUTHENTICATED) -->
   <div id="app-workspace" class="hidden min-h-screen flex-col md:flex-row w-full bg-[#DDE4EE]">
 
+    <!-- Backdrop Overlay Navigasi Mobile -->
+    <div id="mobile-nav-backdrop" onclick="closeMobileMenu()" class="no-print fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-30 md:hidden" aria-hidden="true"></div>
+
     <!-- Sidebar Navigasi -->
-    <aside class="no-print app-sidebar w-full md:w-64 bg-[#0F172A] border-b md:border-b-0 md:border-r border-[#1E293B] flex-shrink-0 flex flex-col justify-between">
-      <div>
-        <div class="p-5 border-b border-[#1E293B] flex items-center justify-between bg-[#0F172A]">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-bold text-lg flex-shrink-0 shadow-md">P</div>
-            <div class="min-w-0">
-              <h1 class="font-bold text-white leading-tight truncate">Payvora</h1>
-              <p id="sidebar-store-name" class="text-xs text-[#94A3B8] truncate font-medium">Toko Anda</p>
-            </div>
+    <aside class="no-print app-sidebar sticky top-0 md:static z-40 w-full md:w-64 bg-[#0F172A] border-b md:border-b-0 md:border-r border-[#1E293B] flex-shrink-0 flex flex-col justify-between">
+      <!-- Top Brand Bar + Mobile Hamburger Button -->
+      <div class="p-4 sm:p-5 border-b border-[#1E293B] flex items-center justify-between gap-2.5 bg-[#0F172A]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-bold text-lg flex-shrink-0 shadow-md">B</div>
+          <div class="min-w-0">
+            <h1 class="font-bold text-white leading-tight truncate">BizTrack</h1>
+            <p id="sidebar-store-name" class="text-xs text-[#94A3B8] truncate font-medium">Toko Anda</p>
           </div>
-          <span id="sync-status-badge" title="Status sinkronisasi cloud" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#16A34A] border border-[#CBD5E1] flex-shrink-0">Cloud</span>
         </div>
 
-        <nav class="p-3 flex md:flex-col gap-1.5 overflow-x-auto">
-          <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tab-active flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm whitespace-nowrap transition">
-            <span>📊</span> Dashboard
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <span id="sync-status-badge" title="Status sinkronisasi cloud" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#16A34A] border border-[#CBD5E1] flex-shrink-0">Cloud</span>
+
+          <!-- Tombol Hamburger Mobile -->
+          <button type="button" id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi"
+            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#1E293B]/90 hover:bg-[#2563EB] active:scale-95 text-white border border-[#334155] transition-all duration-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            <svg id="hamburger-icon-open" class="w-5 h-5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg id="hamburger-icon-close" class="w-5 h-5 hidden transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
-          <button type="button" onclick="switchTab('cashier')" id="nav-cashier" class="nav-btn tab-inactive flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm whitespace-nowrap transition">
-            <span>🛒</span> Kasir (POS)
-          </button>
-          <button type="button" onclick="switchTab('products')" id="nav-products" class="nav-btn tab-inactive flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm whitespace-nowrap transition">
-            <span>📦</span> Produk
-          </button>
-          <button type="button" onclick="switchTab('stock')" id="nav-stock" class="nav-btn tab-inactive flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm whitespace-nowrap transition">
-            <span>🔄</span> Manajemen Stok
-          </button>
-          <button type="button" onclick="switchTab('reports')" id="nav-reports" class="nav-btn tab-inactive flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm whitespace-nowrap transition">
-            <span>📈</span> Laporan Penjualan
-          </button>
-          <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn tab-inactive flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm whitespace-nowrap transition">
-            <span>⚙️</span> Pengaturan & Data
-          </button>
-        </nav>
+        </div>
       </div>
 
-      <!-- Active User Session Box -->
-      <div class="p-3.5 border-t border-[#1E293B] bg-[#1E293B]/80 flex md:flex-col items-center md:items-stretch justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="user-avatar" class="w-8 h-8 rounded-full bg-[#2563EB] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-sm">
-            U
+      <!-- Panel Navigasi Lengkap (Drawer Vertikal di Mobile, Sidebar Tetap di Desktop) -->
+      <div id="mobile-nav-drawer" class="flex-1 flex flex-col justify-between bg-[#0B1324] md:bg-transparent shadow-2xl md:shadow-none">
+        <div class="p-3.5 md:p-3">
+          <div class="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-[#1E293B] md:hidden">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Menu Navigasi</span>
+            <span id="mobile-active-page-badge" class="text-[11px] font-medium text-blue-300">Dashboard</span>
           </div>
-          <div class="min-w-0">
-            <p id="active-user-label" class="text-xs font-semibold text-white truncate">Pengguna</p>
-            <p id="active-user-role" class="text-[11px] text-[#94A3B8]">Akun Cloud</p>
-          </div>
+
+          <nav class="flex flex-col gap-1.5" aria-label="Navigasi Utama">
+            <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tab-active w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">📊</span>
+              <span>Dashboard</span>
+            </button>
+            <button type="button" onclick="switchTab('cashier')" id="nav-cashier" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">🛒</span>
+              <span>Kasir (POS)</span>
+            </button>
+            <button type="button" onclick="switchTab('products')" id="nav-products" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">📦</span>
+              <span>Produk</span>
+            </button>
+            <button type="button" onclick="switchTab('stock')" id="nav-stock" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">🔄</span>
+              <span>Manajemen Stok</span>
+            </button>
+            <button type="button" onclick="switchTab('reports')" id="nav-reports" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">📈</span>
+              <span>Laporan Penjualan</span>
+            </button>
+            <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">⚙️</span>
+              <span>Pengaturan & Data</span>
+            </button>
+          </nav>
         </div>
-        <button type="button" onclick="handleLogout()"
-          class="px-3 py-1.5 rounded-lg border border-red-400/40 bg-red-500/15 hover:bg-[#DC2626] text-xs font-semibold text-red-200 hover:text-white transition text-center">
-          Keluar (Logout)
-        </button>
+
+        <!-- Active User Session Box -->
+        <div class="p-3.5 border-t border-[#1E293B] bg-[#131E36]/95 flex flex-col gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="user-avatar" class="w-8 h-8 rounded-full bg-[#2563EB] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-sm">
+              U
+            </div>
+            <div class="min-w-0">
+              <p id="active-user-label" class="text-xs font-semibold text-white truncate">Pengguna</p>
+              <p id="active-user-role" class="text-[11px] text-[#94A3B8]">Akun Cloud</p>
+            </div>
+          </div>
+          <button type="button" onclick="handleLogout()"
+            class="w-full px-3 py-2 md:py-1.5 rounded-lg border border-red-400/40 bg-red-500/15 hover:bg-[#DC2626] text-xs font-semibold text-red-200 hover:text-white transition text-center">
+            Keluar (Logout)
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -1533,6 +1596,61 @@
       }
     });
 
+    const TAB_LABELS = {
+      dashboard: 'Dashboard',
+      cashier: 'Kasir (POS)',
+      products: 'Produk',
+      stock: 'Manajemen Stok',
+      reports: 'Laporan Penjualan',
+      settings: 'Pengaturan & Data'
+    };
+
+    function openMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const backdrop = document.getElementById('mobile-nav-backdrop');
+      const toggleBtn = document.getElementById('mobile-menu-toggle');
+      const openIcon = document.getElementById('hamburger-icon-open');
+      const closeIcon = document.getElementById('hamburger-icon-close');
+      if (!drawer) return;
+
+      drawer.classList.add('mobile-menu-open');
+      if (backdrop) backdrop.classList.add('mobile-backdrop-open');
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+      if (openIcon) openIcon.classList.add('hidden');
+      if (closeIcon) closeIcon.classList.remove('hidden');
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const backdrop = document.getElementById('mobile-nav-backdrop');
+      const toggleBtn = document.getElementById('mobile-menu-toggle');
+      const openIcon = document.getElementById('hamburger-icon-open');
+      const closeIcon = document.getElementById('hamburger-icon-close');
+      if (!drawer) return;
+
+      drawer.classList.remove('mobile-menu-open');
+      if (backdrop) backdrop.classList.remove('mobile-backdrop-open');
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+      if (openIcon) openIcon.classList.remove('hidden');
+      if (closeIcon) closeIcon.classList.add('hidden');
+    }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (!drawer) return;
+      if (drawer.classList.contains('mobile-menu-open')) {
+        closeMobileMenu();
+      } else {
+        openMobileMenu();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) {
+        closeMobileMenu();
+      }
+    });
+
     function switchTab(tabName) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       const target = document.getElementById('tab-' + tabName);
@@ -1547,6 +1665,13 @@
         activeNav.classList.remove('tab-inactive');
         activeNav.classList.add('tab-active');
       }
+
+      const mobileBadge = document.getElementById('mobile-active-page-badge');
+      if (mobileBadge && TAB_LABELS[tabName]) {
+        mobileBadge.textContent = TAB_LABELS[tabName];
+      }
+
+      closeMobileMenu();
       renderAll();
     }
 
@@ -2090,7 +2215,7 @@
     function exportBackupJSON() {
       if (!currentSession) return;
       const payload = {
-        app: 'Payvora',
+        app: 'BizTrack',
         version: 2,
         exportedAt: new Date().toISOString(),
         owner: currentSession.username,
@@ -2100,7 +2225,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `backup-payvora-${currentSession.username.toLowerCase()}-${getLocalDateISO()}.json`;
+      a.download = `backup-biztrack-${currentSession.username.toLowerCase()}-${getLocalDateISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('File backup JSON berhasil diunduh.', 'success');
@@ -2119,11 +2244,11 @@
       reader.onload = async (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          const isValidApp = parsed && (parsed.app === 'Payvora' || parsed.app === 'StockBiz') && parsed.data;
+          const isValidApp = parsed && (parsed.app === 'BizTrack' || parsed.app === 'Payvora' || parsed.app === 'StockBiz') && parsed.data;
           const rawCandidate = isValidApp ? parsed.data : parsed;
 
           if (!rawCandidate || typeof rawCandidate !== 'object' || !Array.isArray(rawCandidate.products)) {
-            return showToast('Struktur file backup JSON tidak valid atau bukan milik Payvora.', 'error');
+            return showToast('Struktur file backup JSON tidak valid atau bukan milik BizTrack.', 'error');
           }
 
           const validated = validateWorkspaceSchema(rawCandidate);
