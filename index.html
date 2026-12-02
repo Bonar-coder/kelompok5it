@@ -313,7 +313,7 @@
           B
         </div>
         <h1 class="text-2xl font-bold text-[#0F172A] tracking-tight">BizTrack</h1>
-        <p class="text-sm text-[#64748B]">Manajemen Inventaris & Kasir Cloud Multiuser</p>
+        <p class="text-sm text-[#64748B]">Aplikasi Kasir & Pencatatan Stok Usaha</p>
       </div>
 
       <div class="card-surface rounded-2xl overflow-hidden shadow-md">
@@ -342,7 +342,7 @@
                 class="input-surface w-full px-3.5 py-2.5 rounded-lg text-sm transition" />
             </div>
             <button type="submit" id="btn-login-submit" class="btn-primary w-full font-semibold py-2.5 rounded-lg text-sm shadow-sm transition">
-              Masuk ke Workspace Cloud
+              Masuk ke Toko Saya
             </button>
           </form>
 
@@ -364,7 +364,7 @@
                 class="input-surface w-full px-3.5 py-2.5 rounded-lg text-sm transition" />
             </div>
             <button type="submit" id="btn-register-submit" class="btn-primary w-full font-semibold py-2.5 rounded-lg text-sm shadow-sm transition">
-              Daftar & Buat Workspace Cloud
+              Daftar & Buka Toko Baru
             </button>
           </form>
 
@@ -376,13 +376,13 @@
 
           <button type="button" onclick="handleGuestLogin()"
             class="w-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] font-semibold py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-2">
-            <span>Masuk sebagai Guest (Lokal)</span>
+            <span>Coba Tanpa Akun (Tersimpan di HP/Laptop Ini)</span>
           </button>
         </div>
       </div>
 
       <p class="text-center text-xs text-[#64748B] leading-relaxed">
-        Akun terdaftar disinkronkan secara otomatis ke server cloud Supabase sehingga dapat diakses dari perangkat mana saja.
+        Dengan membuat akun, seluruh data produk dan penjualan tersimpan otomatis secara online sehingga aman dan bisa dibuka dari HP maupun laptop lain.
       </p>
     </div>
   </div>
@@ -406,7 +406,7 @@
         </div>
 
         <div class="flex items-center gap-2 flex-shrink-0">
-          <span id="sync-status-badge" title="Status sinkronisasi cloud" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#16A34A] border border-[#CBD5E1] flex-shrink-0">Cloud</span>
+          <span id="sync-status-badge" title="Status penyimpanan data online" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#16A34A] border border-[#CBD5E1] flex-shrink-0">Online ✓</span>
 
           <!-- Tombol Hamburger Mobile -->
           <button type="button" id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi"
@@ -436,7 +436,7 @@
             </button>
             <button type="button" onclick="switchTab('cashier')" id="nav-cashier" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
               <span class="text-base leading-none">🛒</span>
-              <span>Kasir (POS)</span>
+              <span>Kasir Penjualan</span>
             </button>
             <button type="button" onclick="switchTab('products')" id="nav-products" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
               <span class="text-base leading-none">📦</span>
@@ -452,7 +452,7 @@
             </button>
             <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
               <span class="text-base leading-none">⚙️</span>
-              <span>Pengaturan & Data</span>
+              <span>Pengaturan & Cadangan</span>
             </button>
           </nav>
         </div>
@@ -465,12 +465,12 @@
             </div>
             <div class="min-w-0">
               <p id="active-user-label" class="text-xs font-semibold text-white truncate">Pengguna</p>
-              <p id="active-user-role" class="text-[11px] text-[#94A3B8]">Akun Cloud</p>
+              <p id="active-user-role" class="text-[11px] text-[#94A3B8]">Akun Online</p>
             </div>
           </div>
           <button type="button" onclick="handleLogout()"
             class="w-full px-3 py-2 md:py-1.5 rounded-lg border border-red-400/40 bg-red-500/15 hover:bg-[#DC2626] text-xs font-semibold text-red-200 hover:text-white transition text-center">
-            Keluar (Logout)
+            Keluar Akun
           </button>
         </div>
       </div>
@@ -482,11 +482,11 @@
       <!-- BANNER PERINGATAN KONEKSI / PENDING SYNC -->
       <div id="offline-sync-banner" class="hidden mb-5 bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div class="text-xs text-[#0F172A]">
-          <span class="font-bold text-[#F59E0B]">Perubahan Belum Tersinkron ke Cloud:</span>
-          <span id="offline-sync-reason">Data tersimpan aman di perangkat lokal dan menunggu sinkronisasi ke server.</span>
+          <span class="font-bold text-[#F59E0B]">Data Belum Terkirim ke Internet:</span>
+          <span id="offline-sync-reason">Catatan tetap aman di perangkat ini dan akan otomatis tersimpan online saat internet terhubung.</span>
         </div>
         <button type="button" onclick="retryCloudSync()" id="btn-retry-sync" class="bg-white hover:bg-amber-100 text-[#0F172A] border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-          Coba Sinkron Ulang
+          Kirim Ulang Sekarang
         </button>
       </div>
 
@@ -504,12 +504,12 @@
 
         <div id="empty-banner" class="hidden bg-white border-l-4 border-l-[#2563EB] border border-[#CBD5E1] rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 class="font-semibold text-[#0F172A] text-sm">Workspace Anda Masih Kosong</h3>
-            <p class="text-xs text-[#64748B] mt-0.5">Mulai tambahkan produk usaha Anda sendiri atau muat data contoh dari sistem untuk simulasi.</p>
+            <h3 class="font-semibold text-[#0F172A] text-sm">Daftar Barang Toko Masih Kosong</h3>
+            <p class="text-xs text-[#64748B] mt-0.5">Tambahkan barang dagangan Anda sendiri, atau coba isi otomatis dengan contoh barang untuk latihan.</p>
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="loadDemoData()" class="btn-primary text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm">
-              Muat Data Contoh
+              Isi Contoh Barang
             </button>
             <button type="button" onclick="switchTab('products')" class="bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] text-xs font-semibold px-3.5 py-2 rounded-lg transition">
               + Tambah Produk
@@ -543,7 +543,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="card-surface rounded-xl p-5">
             <div class="flex items-center justify-between border-b border-[#CBD5E1] pb-3 mb-3">
-              <h3 class="font-semibold text-[#0F172A] text-sm">Produk Perlu Restock</h3>
+              <h3 class="font-semibold text-[#0F172A] text-sm">Barang Hampir Habis</h3>
               <span class="text-[11px] text-[#64748B]">Batas Minimum</span>
             </div>
             <div id="dash-alert-list" class="space-y-2 text-sm text-[#64748B]">Semua stok dalam batas aman.</div>
@@ -567,7 +567,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 space-y-4">
-            <input type="text" id="pos-search" oninput="renderPOS()" placeholder="Cari nama produk atau kode SKU..."
+            <input type="text" id="pos-search" oninput="renderPOS()" placeholder="Cari nama barang atau kode barang..."
               class="input-surface w-full px-4 py-3 rounded-xl text-sm shadow-sm transition" />
             <div id="pos-product-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
           </div>
@@ -623,7 +623,7 @@
           <table class="w-full text-left border-collapse text-sm min-w-[680px]">
             <thead>
               <tr class="border-b border-[#CBD5E1] bg-[#E2E8F0]/70 text-[#334155] text-xs uppercase">
-                <th class="py-3.5 px-4 font-semibold">SKU</th>
+                <th class="py-3.5 px-4 font-semibold">Kode Barang</th>
                 <th class="py-3.5 px-4 font-semibold">Nama Produk</th>
                 <th class="py-3.5 px-4 font-semibold">Kategori</th>
                 <th class="py-3.5 px-4 font-semibold">Harga Modal</th>
@@ -641,7 +641,7 @@
       <section id="tab-stock" class="tab-content hidden space-y-6">
         <div class="card-surface rounded-xl p-5">
           <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A]">Manajemen Stok</h2>
-          <p class="text-sm text-[#64748B] mt-0.5">Catat barang masuk (restock) atau barang keluar (rusak/koreksi)</p>
+          <p class="text-sm text-[#64748B] mt-0.5">Catat penambahan stok kulakan atau pengurangan stok (rusak/hilang)</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -664,7 +664,7 @@
             </div>
             <div>
               <label for="stock-note-input" class="block text-xs font-semibold text-[#0F172A] mb-1">Catatan</label>
-              <input type="text" id="stock-note-input" placeholder="Contoh: Restock supplier" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
+              <input type="text" id="stock-note-input" placeholder="Contoh: Kulakan dari grosir" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
             </div>
             <button type="button" onclick="submitStockAdjustment()" class="btn-primary w-full py-2.5 rounded-lg text-sm font-semibold shadow-sm transition">
               Simpan Perubahan Stok
@@ -697,7 +697,7 @@
             <p class="text-sm text-[#64748B] mt-0.5">Riwayat seluruh transaksi kasir dan rincian keuntungan</p>
           </div>
           <button type="button" onclick="exportSalesCSV()" class="bg-[#0F172A] hover:bg-slate-800 text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition">
-            Unduh Laporan CSV
+            Unduh Laporan (Excel / CSV)
           </button>
         </div>
 
@@ -720,8 +720,8 @@
       <!-- 6. PENGATURAN & DATA -->
       <section id="tab-settings" class="tab-content hidden space-y-6">
         <div class="card-surface rounded-xl p-5">
-          <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A]">Pengaturan & Manajemen Data</h2>
-          <p class="text-sm text-[#64748B] mt-0.5">Atur identitas toko, sinkronisasi cloud, dan cadangkan database</p>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A]">Pengaturan & Cadangan Data</h2>
+          <p class="text-sm text-[#64748B] mt-0.5">Ubah nama toko, perbarui data online, atau simpan file cadangan</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -736,27 +736,47 @@
             </button>
           </div>
 
-          <div class="card-surface p-6 rounded-xl space-y-4">
-            <h3 class="font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-3">Sinkronisasi Cloud & Cadangan (Backup)</h3>
-            <p class="text-xs text-[#64748B] leading-relaxed">Akun terdaftar otomatis tersimpan ke server Supabase secara real-time. Gunakan tombol di bawah untuk memuat ulang data cloud atau ekspor JSON.</p>
-            <div class="flex flex-wrap gap-2.5 pt-1">
-              <button type="button" onclick="manualCloudPull()" id="btn-manual-sync" class="bg-blue-50 hover:bg-blue-100 text-[#2563EB] border border-blue-200 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-                Tarik Data Terbaru dari Cloud
-              </button>
-              <button type="button" onclick="loadDemoData()" class="bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#2563EB] border border-[#CBD5E1] px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-                Muat Data Contoh Sistem
-              </button>
-              <button type="button" onclick="exportBackupJSON()" class="bg-emerald-50 hover:bg-emerald-100 text-[#16A34A] border border-emerald-300 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-                Ekspor Backup (.json)
-              </button>
-              <label class="bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition">
-                Impor Backup (.json)
-                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-              </label>
+          <div class="card-surface p-6 rounded-xl space-y-5">
+            <div>
+              <h3 class="font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-3">Penyimpanan Online & Cadangan Data</h3>
+              <p class="text-xs text-[#64748B] leading-relaxed mt-3">
+                Catatan produk dan penjualan Anda otomatis tersimpan secara online. Anda juga bisa menyimpan file cadangan ke HP/laptop agar sewaktu-waktu dapat dipulihkan.
+              </p>
             </div>
-            <div class="pt-3 border-t border-[#CBD5E1]">
-              <button type="button" onclick="resetAllData()" class="bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-300 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
-                Reset Data Pengguna Ini
+
+            <!-- Kelompok 1: Pembaruan & Simulasi -->
+            <div class="space-y-2">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Pembaruan & Simulasi</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" onclick="manualCloudPull()" id="btn-manual-sync" class="w-full text-left bg-blue-50/80 hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2">
+                  <span>🔄 Perbarui Data dari Internet</span>
+                </button>
+                <button type="button" onclick="loadDemoData()" class="w-full text-left bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2">
+                  <span>✨ Isi Contoh Barang & Transaksi</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Kelompok 2: File Cadangan di Perangkat -->
+            <div class="space-y-2 pt-1 border-t border-[#E2E8F0]">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] pt-2">File Cadangan di Perangkat</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" onclick="exportBackupJSON()" class="w-full text-left bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-300 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2">
+                  <span>⬇️ Simpan File Cadangan</span>
+                </button>
+                <label class="w-full text-left bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] px-3.5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition flex items-center justify-between gap-2">
+                  <span>⬆️ Pulihkan dari File Cadangan</span>
+                  <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+                </label>
+              </div>
+              <p class="text-[11px] text-[#64748B]">Gunakan file cadangan berformat <b>.json</b> yang sebelumnya diunduh dari aplikasi ini.</p>
+            </div>
+
+            <!-- Kelompok 3: Zona Berbahaya -->
+            <div class="pt-3 border-t border-[#CBD5E1] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+              <p class="text-[11px] text-[#64748B]">Ingin mulai pencatatan dari nol?</p>
+              <button type="button" onclick="resetAllData()" class="w-full sm:w-auto bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-300 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+                🗑️ Hapus Semua Data Toko
               </button>
             </div>
           </div>
@@ -776,7 +796,7 @@
       <input type="hidden" id="prod-id" />
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label for="prod-sku" class="block text-xs font-semibold text-[#0F172A] mb-1">Kode SKU *</label>
+          <label for="prod-sku" class="block text-xs font-semibold text-[#0F172A] mb-1">Kode Barang *</label>
           <input type="text" id="prod-sku" placeholder="PRD-001" class="input-surface w-full px-3 py-2 rounded-lg text-sm" />
         </div>
         <div>
@@ -862,24 +882,24 @@
       if (!badge) return;
 
       if (currentSession && currentSession.type === 'guest') {
-        badge.textContent = 'Lokal';
+        badge.textContent = 'Perangkat Ini';
         badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#64748B] border border-[#CBD5E1] flex-shrink-0';
         if (banner) banner.classList.add('hidden');
         return;
       }
 
       if (status === 'syncing') {
-        badge.textContent = 'Menyinkronkan...';
+        badge.textContent = 'Menyimpan...';
         badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-[#F59E0B] border border-amber-200 flex-shrink-0';
       } else if (status === 'error') {
-        badge.textContent = 'Gagal Sync';
+        badge.textContent = 'Belum Terkirim';
         badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-[#DC2626] border border-red-200 flex-shrink-0';
         if (banner) {
           banner.classList.remove('hidden');
           if (reasonEl && reasonText) reasonEl.textContent = reasonText;
         }
       } else {
-        badge.textContent = 'Tersinkron ✓';
+        badge.textContent = 'Tersimpan ✓';
         badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-[#16A34A] border border-emerald-200 flex-shrink-0';
         if (banner && !hasUnsyncedChanges) banner.classList.add('hidden');
       }
@@ -1082,8 +1102,8 @@
         if (rpcErr || !rpcRes || !rpcRes.ok) {
           await supabaseClient.auth.signOut().catch(() => {});
           return showAuthFeedback(
-            'Akun dibuat, tetapi gagal menyiapkan workspace cloud: ' +
-            (rpcErr?.message || rpcRes?.message || 'Periksa kebijakan RLS/RPC di Supabase.')
+            'Akun berhasil dibuat, tetapi gagal menyiapkan data toko online: ' +
+            (rpcErr?.message || rpcRes?.message || 'Silakan coba beberapa saat lagi.')
           );
         }
 
@@ -1096,7 +1116,7 @@
           username: rawUsername,
           storageId: data.user.id
         });
-        showToast(`Akun cloud "${rawUsername}" berhasil dibuat!`, 'success');
+        showToast(`Akun toko "${rawUsername}" berhasil dibuat!`, 'success');
       } catch (err) {
         showAuthFeedback('Koneksi gagal: ' + (err.message || 'Periksa jaringan internet Anda.'));
       } finally {
@@ -1155,7 +1175,7 @@
         username: 'Guest',
         storageId: 'guest_isolated_workspace'
       });
-      showToast('Masuk dalam mode Guest (penyimpanan lokal browser).', 'info');
+      showToast('Masuk tanpa akun. Data hanya tersimpan di perangkat ini.', 'info');
     }
 
     async function activateSession(sessionObj) {
@@ -1167,7 +1187,7 @@
       pendingTxAttempt = null;
 
       document.getElementById('active-user-label').textContent = sessionObj.username;
-      document.getElementById('active-user-role').textContent = sessionObj.type === 'guest' ? 'Sesi Guest (Lokal)' : 'Akun Cloud Supabase';
+      document.getElementById('active-user-role').textContent = sessionObj.type === 'guest' ? 'Mode Tanpa Akun (Perangkat Ini)' : 'Akun Online';
       document.getElementById('user-avatar').textContent = sessionObj.username.charAt(0).toUpperCase();
 
       document.getElementById('auth-screen').classList.add('hidden');
@@ -1181,8 +1201,8 @@
 
     async function handleLogout() {
       const msg = hasUnsyncedChanges
-        ? 'Masih ada perubahan lokal yang belum tersinkron ke cloud. Jika Anda keluar sekarang, perubahan tersebut hanya tersimpan di browser ini.'
-        : 'Data Anda sudah tersimpan aman dan dapat diakses kembali saat login ulang.';
+        ? 'Masih ada catatan baru yang belum terkirim ke internet. Jika keluar sekarang, perubahan tersebut hanya tersimpan di perangkat ini.'
+        : 'Seluruh catatan toko Anda sudah tersimpan aman dan bisa dibuka kembali saat masuk nanti.';
 
       const confirmed = await showConfirmDialog({
         title: 'Keluar dari Sesi Aktif?',
@@ -1243,7 +1263,7 @@
             }
 
             if (hasUnsyncedChanges) {
-              showToast('Perangkat lain memperbarui data saat perangkat ini masih offline. Klik "Tarik Data Terbaru" atau "Coba Sinkron Ulang".', 'warning');
+              showToast('Ada pembaruan data dari perangkat lain. Klik "Kirim Ulang Sekarang" atau "Perbarui Data dari Internet" di menu Pengaturan.', 'warning');
               return;
             }
 
@@ -1255,7 +1275,7 @@
               reconcileCartWithLiveProducts();
               renderAll();
               updateSyncBadge('synced');
-              showToast('Data diperbarui otomatis dari perangkat lain.', 'info');
+              showToast('Catatan toko otomatis diperbarui dari perangkat lain.', 'info');
             }
           }
         )
@@ -1398,8 +1418,8 @@
       }
 
       if (!navigator.onLine) {
-        updateSyncBadge('error', 'Perangkat sedang offline. Menampilkan data lokal terakhir.');
-        if (showErrorToast) showToast('Perangkat offline. Menggunakan cadangan data lokal.', 'warning');
+        updateSyncBadge('error', 'Tidak ada koneksi internet. Menampilkan catatan terakhir di perangkat ini.');
+        if (showErrorToast) showToast('Sedang offline. Menampilkan catatan yang tersimpan di perangkat ini.', 'warning');
         return false;
       }
 
@@ -1420,7 +1440,7 @@
           if (validatedCloud) {
             // Jangan menimpa perubahan lokal yang belum sempat terkirim jika ada
             if (hasUnsyncedChanges && !forceDiscardDirty) {
-              updateSyncBadge('error', 'Ada perubahan lokal yang belum terkirim ke server. Klik "Coba Sinkron Ulang".');
+              updateSyncBadge('error', 'Ada catatan baru yang belum terkirim ke internet. Klik "Kirim Ulang Sekarang".');
               return false;
             }
 
@@ -1450,9 +1470,9 @@
         return true;
       } catch (err) {
         console.error('Cloud load error:', err);
-        updateSyncBadge('error', 'Gagal memuat data dari cloud. Data lokal Anda tetap dipertahankan.');
+        updateSyncBadge('error', 'Gagal mengambil data terbaru dari internet. Catatan di perangkat ini tetap aman.');
         if (showErrorToast) {
-          showToast('Gagal mengambil data dari cloud: ' + (err.message || 'Koneksi bermasalah.'), 'warning');
+          showToast('Gagal mengambil data dari internet. Periksa koneksi jaringan Anda.', 'warning');
         }
         return false;
       }
@@ -1473,8 +1493,8 @@
       }
 
       if (!navigator.onLine) {
-        updateSyncBadge('error', 'Koneksi internet terputus. Perubahan disimpan lokal dan akan disinkronkan saat online.');
-        showToast('Offline: Perubahan disimpan di perangkat lokal, belum masuk ke cloud.', 'warning');
+        updateSyncBadge('error', 'Internet terputus. Catatan disimpan di perangkat ini dan akan terkirim saat online.');
+        showToast('Internet terputus: Catatan disimpan sementara di perangkat ini.', 'warning');
         return false;
       }
 
@@ -1495,11 +1515,11 @@
         if (!rpcRes || !rpcRes.ok) {
           if (rpcRes && rpcRes.code === 'VERSION_CONFLICT') {
             isSyncing = false;
-            updateSyncBadge('error', 'Konflik versi: perangkat lain telah memperbarui data lebih dulu.');
+            updateSyncBadge('error', 'Ada perubahan data dari perangkat lain yang lebih baru.');
             const overwrite = await showConfirmDialog({
               title: 'Konflik Perubahan Lintas Perangkat',
-              message: 'Data di cloud telah diubah oleh perangkat lain saat Anda mengedit. Pilih "Timpa dengan Data Ini" untuk memakai perubahan Anda, atau "Batal" lalu tarik data terbaru dari cloud.',
-              confirmLabel: 'Timpa dengan Data Ini',
+              message: 'Catatan toko baru saja diubah dari perangkat lain. Pilih "Gunakan Data Perangkat Ini" untuk menimpa, atau "Batal" lalu perbarui data dari internet.',
+              confirmLabel: 'Gunakan Data Perangkat Ini',
               danger: true
             });
             if (overwrite) {
@@ -1519,8 +1539,8 @@
         console.error('Cloud save error:', err);
         hasUnsyncedChanges = true;
         writeLocalCache(appState, cloudVersion, true);
-        updateSyncBadge('error', 'Gagal menyinkronkan ke cloud. Data lokal aman sebagai cadangan.');
-        showToast('Gagal menyimpan ke cloud (tersimpan lokal sementara): ' + (err.message || 'Gangguan jaringan.'), 'warning');
+        updateSyncBadge('error', 'Gagal mengirim data ke internet. Catatan di perangkat ini tetap aman.');
+        showToast('Gagal menyimpan ke internet (tersimpan sementara di perangkat ini).', 'warning');
         return false;
       } finally {
         isSyncing = false;
@@ -1532,30 +1552,30 @@
       const btn = document.getElementById('btn-retry-sync');
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Menyinkronkan...';
+        btn.textContent = 'Mengirim...';
       }
       const ok = hasUnsyncedChanges
         ? await saveState()
         : await loadState({ showErrorToast: true });
       if (btn) {
         btn.disabled = false;
-        btn.textContent = 'Coba Sinkron Ulang';
+        btn.textContent = 'Kirim Ulang Sekarang';
       }
       if (ok) {
-        showToast('Sinkronisasi cloud berhasil dipulihkan.', 'success');
+        showToast('Data berhasil dikirim dan tersimpan online.', 'success');
       }
     }
 
     async function manualCloudPull() {
       if (!currentSession || currentSession.type !== 'user') {
-        return showToast('Mode Guest hanya menggunakan penyimpanan lokal.', 'info');
+        return showToast('Mode tanpa akun hanya menyimpan data di perangkat ini.', 'info');
       }
 
       if (hasUnsyncedChanges) {
         const discard = await showConfirmDialog({
-          title: 'Abaikan Perubahan Lokal yang Belum Terkirim?',
-          message: 'Perangkat ini memiliki perubahan lokal yang belum tersinkron ke cloud. Menarik data terbaru dari cloud akan mengganti perubahan lokal tersebut.',
-          confirmLabel: 'Tarik & Timpa Lokal',
+          title: 'Ganti dengan Data Terbaru dari Internet?',
+          message: 'Perangkat ini memiliki catatan baru yang belum terkirim. Memperbarui data dari internet akan mengganti catatan yang belum terkirim tersebut.',
+          confirmLabel: 'Ya, Perbarui Data',
           danger: true
         });
         if (!discard) return;
@@ -1563,17 +1583,17 @@
 
       const btn = document.getElementById('btn-manual-sync');
       btn.disabled = true;
-      btn.textContent = 'Menarik Data...';
+      btn.textContent = 'Memperbarui...';
 
       const ok = await loadState({ showErrorToast: false, forceDiscardDirty: true });
 
       btn.disabled = false;
-      btn.textContent = 'Tarik Data Terbaru dari Cloud';
+      btn.textContent = '🔄 Perbarui Data dari Internet';
 
       if (ok) {
-        showToast('Data workspace berhasil disinkronkan dari server Supabase.', 'success');
+        showToast('Data toko berhasil diperbarui ke versi terbaru.', 'success');
       } else {
-        showToast('Gagal menarik data terbaru dari cloud. Periksa koneksi internet Anda.', 'error');
+        showToast('Gagal memperbarui data. Periksa koneksi internet Anda.', 'error');
       }
     }
 
@@ -1581,7 +1601,7 @@
       if (currentSession && currentSession.type === 'user') {
         if (hasUnsyncedChanges) {
           saveState().then(ok => {
-            if (ok) showToast('Koneksi pulih. Perubahan lokal berhasil disinkronkan ke cloud.', 'success');
+            if (ok) showToast('Internet terhubung kembali. Catatan terbaru sudah tersimpan online.', 'success');
           });
         } else {
           loadState({ showErrorToast: false });
@@ -1591,18 +1611,18 @@
 
     window.addEventListener('offline', () => {
       if (currentSession && currentSession.type === 'user') {
-        updateSyncBadge('error', 'Koneksi internet terputus. Perubahan akan disimpan secara lokal.');
-        showToast('Koneksi internet terputus (Mode Offline).', 'warning');
+        updateSyncBadge('error', 'Internet terputus. Perubahan disimpan sementara di perangkat ini.');
+        showToast('Koneksi internet terputus. Aplikasi tetap bisa digunakan.', 'warning');
       }
     });
 
     const TAB_LABELS = {
       dashboard: 'Dashboard',
-      cashier: 'Kasir (POS)',
+      cashier: 'Kasir Penjualan',
       products: 'Produk',
       stock: 'Manajemen Stok',
       reports: 'Laporan Penjualan',
-      settings: 'Pengaturan & Data'
+      settings: 'Pengaturan & Cadangan'
     };
 
     function openMobileMenu() {
@@ -1683,8 +1703,8 @@
       if (appState.products.length > 0 || appState.sales.length > 0) {
         const ok = await showConfirmDialog({
           title: 'Timpa Data Saat Ini?',
-          message: 'Workspace pengguna ini sudah berisi data. Memuat data contoh akan menggantikan data saat ini pada akun/sesi aktif.',
-          confirmLabel: 'Timpa & Muat Contoh',
+          message: 'Toko ini sudah memiliki data barang/transaksi. Mengisi contoh barang akan menggantikan data yang ada sekarang.',
+          confirmLabel: 'Ya, Isi Contoh Barang',
           danger: true
         });
         if (!ok) return;
@@ -1721,14 +1741,14 @@
       };
       cart = [];
       const saved = await saveState();
-      if (saved) showToast('Data contoh sistem berhasil dimuat.', 'success');
+      if (saved) showToast('Contoh barang & transaksi berhasil diisi.', 'success');
     }
 
     async function resetAllData() {
       if (!currentSession) return;
       const ok = await showConfirmDialog({
-        title: 'Reset Data Pengguna Ini?',
-        message: `Seluruh produk, riwayat stok, dan laporan penjualan milik "${currentSession.username}" akan dihapus permanen. Data akun lain tidak terpengaruh.`,
+        title: 'Hapus Semua Data Toko?',
+        message: `Seluruh daftar barang, riwayat stok, dan laporan penjualan milik "${currentSession.username}" akan dihapus permanen dan tidak bisa dikembalikan.`, 
         confirmLabel: 'Hapus Semua Data',
         danger: true
       });
@@ -1738,7 +1758,7 @@
       appState = getDefaultWorkspaceState(defaultLabel);
       cart = [];
       const saved = await saveState();
-      if (saved) showToast('Seluruh data pada sesi ini telah dikosongkan.', 'info');
+      if (saved) showToast('Seluruh data toko berhasil dikosongkan.', 'info');
     }
 
     // =========================================================================
@@ -1811,14 +1831,14 @@
       const stock = Number(document.getElementById('prod-stock').value);
       const minStock = Number(document.getElementById('prod-min').value);
 
-      if (!sku) return showToast('Kode SKU wajib diisi.', 'error');
+      if (!sku) return showToast('Kode barang wajib diisi.', 'error');
       if (!name) return showToast('Nama produk wajib diisi.', 'error');
 
       const duplicateSku = appState.products.some(
         p => p.sku.toLowerCase() === sku.toLowerCase() && p.id !== id
       );
       if (duplicateSku) {
-        return showToast(`Kode SKU "${sku}" sudah digunakan oleh produk lain.`, 'error');
+        return showToast(`Kode barang "${sku}" sudah dipakai oleh produk lain.`, 'error');
       }
 
       if (!Number.isFinite(cost) || cost < 0) {
@@ -2081,11 +2101,11 @@
       // =====================================================================
       if (currentSession && currentSession.type === 'user') {
         if (!navigator.onLine) {
-          return showToast('Transaksi cloud membutuhkan koneksi internet aktif agar stok tetap sinkron antar perangkat.', 'error');
+          return showToast('Transaksi akun online membutuhkan koneksi internet agar stok tetap akurat.', 'error');
         }
 
         if (hasUnsyncedChanges) {
-          return showToast('Sinkronkan perubahan lokal terlebih dahulu sebelum melakukan transaksi kasir.', 'warning');
+          return showToast('Kirim ulang catatan yang tertunda terlebih dahulu sebelum memproses transaksi.', 'warning');
         }
 
         const btn = document.getElementById('btn-checkout');
@@ -2228,7 +2248,7 @@
       a.download = `backup-biztrack-${currentSession.username.toLowerCase()}-${getLocalDateISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('File backup JSON berhasil diunduh.', 'success');
+      showToast('File cadangan data toko berhasil diunduh.', 'success');
     }
 
     function importBackupJSON(event) {
@@ -2248,17 +2268,17 @@
           const rawCandidate = isValidApp ? parsed.data : parsed;
 
           if (!rawCandidate || typeof rawCandidate !== 'object' || !Array.isArray(rawCandidate.products)) {
-            return showToast('Struktur file backup JSON tidak valid atau bukan milik BizTrack.', 'error');
+            return showToast('File tidak dikenali. Pilih file cadangan yang diunduh dari BizTrack.', 'error');
           }
 
           const validated = validateWorkspaceSchema(rawCandidate);
           if (!validated) {
-            return showToast('Data di dalam file JSON rusak dan tidak dapat dipulihkan.', 'error');
+            return showToast('Isi file cadangan rusak dan tidak dapat dipulihkan.', 'error');
           }
 
           const ok = await showConfirmDialog({
-            title: 'Pulihkan Data Backup?',
-            message: `Data sesi "${currentSession.username}" saat ini akan diganti dengan ${validated.products.length} produk dan ${validated.sales.length} transaksi dari file backup.`,
+            title: 'Pulihkan Data dari File Cadangan?',
+            message: `Data toko "${currentSession.username}" saat ini akan diganti dengan ${validated.products.length} produk dan ${validated.sales.length} transaksi dari file cadangan.`, 
             confirmLabel: 'Pulihkan Data',
             danger: true
           });
@@ -2268,9 +2288,9 @@
           cart = [];
           pendingTxAttempt = null;
           const saved = await saveState({ forceOverwrite: true });
-          if (saved) showToast('Data backup berhasil dipulihkan dan disinkronkan.', 'success');
+          if (saved) showToast('Data toko berhasil dipulihkan dari file cadangan.', 'success');
         } catch {
-          showToast('Gagal membaca file: format JSON tidak valid.', 'error');
+          showToast('Gagal membaca file. Pastikan Anda memilih file cadangan BizTrack yang benar.', 'error');
         }
       };
       reader.readAsText(file);
@@ -2294,7 +2314,7 @@
       a.download = `laporan-penjualan-${getLocalDateISO()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Laporan penjualan CSV berhasil diunduh.', 'success');
+      showToast('File laporan penjualan berhasil diunduh (bisa dibuka di Excel).', 'success');
     }
 
     // =========================================================================
@@ -2370,7 +2390,7 @@
               <button type="button" onclick="deleteProduct('${escapeHTML(p.id)}')" class="text-[#DC2626] hover:underline text-xs font-semibold">Hapus</button>
             </td>
           </tr>`).join('')
-        : '<tr><td colspan="7" class="py-10 text-center text-[#64748B] bg-white">Belum ada produk. Klik "+ Tambah Produk" atau muat data contoh di Pengaturan.</td></tr>';
+        : '<tr><td colspan="7" class="py-10 text-center text-[#64748B] bg-white">Belum ada produk. Klik "+ Tambah Produk" untuk mulai mengisi barang dagangan.</td></tr>';
 
       const stockSelect = document.getElementById('stock-product-select');
       const prevSelected = stockSelect.value;
