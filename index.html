@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
     :root {
       color-scheme: light only;
@@ -47,12 +47,10 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Main Content Canvas */
     .app-bg-main {
       background: transparent !important;
     }
 
-    /* Deep Navy Sidebar & Top Navigation Bar */
     .app-sidebar {
       background: linear-gradient(180deg, #0B1324 0%, #0F1A30 65%, #12203B 100%) !important;
       border-color: var(--border-navy) !important;
@@ -70,7 +68,6 @@
       border-top-color: var(--border-navy) !important;
     }
 
-    /* Navigation Tabs */
     .tab-active {
       background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
       color: #FFFFFF !important;
@@ -90,7 +87,6 @@
       color: #FFFFFF !important;
     }
 
-    /* Card Surface Hierarchy (Layered SaaS Elevation & Tints) */
     .card-surface {
       background: linear-gradient(180deg, #FFFFFF 0%, #F9FBFF 100%) !important;
       border: 1px solid var(--border-card) !important;
@@ -101,7 +97,6 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
     }
 
-    /* Page Header Cards (First card in each tab) */
     .tab-content > .card-surface:first-child {
       background: linear-gradient(135deg, #FFFFFF 0%, #F0F6FF 65%, #EDF7F4 100%) !important;
       border: 1px solid #B7C8E2 !important;
@@ -111,7 +106,6 @@
         0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
-    /* KPI Metric Cards - Distinct Tinted Surfaces & Top Accent Bars */
     #tab-dashboard .grid.lg\:grid-cols-4 > .card-surface:nth-child(1) {
       background: linear-gradient(165deg, #FFFFFF 0%, #EFF5FF 100%) !important;
       border-top: 3px solid #2563EB !important;
@@ -129,7 +123,6 @@
       border-top: 3px solid #D97706 !important;
     }
 
-    /* Secondary Analytical & POS Cart Cards */
     #tab-dashboard .grid.lg\:grid-cols-2 > .card-surface:nth-child(1) {
       background: linear-gradient(180deg, #FFFFFF 0%, #F7F9FD 100%) !important;
     }
@@ -137,16 +130,79 @@
       background: linear-gradient(180deg, #FFFFFF 0%, #F5F9FF 100%) !important;
     }
 
-    /* POS Product Cards & Sticky Cart Panel */
+    /* POS Product Cards & Interactive Click Feedback */
     #pos-product-grid > .card-surface {
       background: linear-gradient(180deg, #FFFFFF 0%, #F6F9FE 100%) !important;
-      border-color: #C3D0E2 !important;
+      border: 1.5px solid #C3D0E2 !important;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.14s cubic-bezier(0.2, 0, 0, 1),
+        box-shadow 0.2s ease,
+        border-color 0.18s ease,
+        background 0.2s ease;
     }
     #pos-product-grid > .card-surface:hover {
       background: linear-gradient(180deg, #FFFFFF 0%, #EBF3FF 100%) !important;
-      border-color: #2563EB !important;
+      border-color: #60A5FA !important;
       box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.22);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+    }
+    #pos-product-grid > .card-surface:active {
+      transform: scale(0.96);
+    }
+    #pos-product-grid > .card-surface.in-cart-card {
+      border-color: #93C5FD !important;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%) !important;
+    }
+    #pos-product-grid > .card-surface.just-added {
+      border-color: #10B981 !important;
+      background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%) !important;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22), 0 8px 18px -4px rgba(5, 150, 105, 0.25) !important;
+      transform: scale(1.015);
+    }
+
+    /* Badge jumlah item di keranjang pada kartu produk */
+    .cart-qty-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.32);
+      animation: badgePopIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes badgePopIn {
+      0% { transform: scale(0.55); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Teks "+1" melayang di kartu saat diklik */
+    .floating-plus {
+      position: absolute;
+      right: 16px;
+      bottom: 10px;
+      color: #059669;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 13px;
+      pointer-events: none;
+      z-index: 20;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.2);
+      animation: floatUpFade 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      40% { opacity: 1; transform: translateY(-14px) scale(1.12); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.05); }
     }
 
     #tab-cashier .sticky.card-surface {
@@ -155,7 +211,6 @@
       border-top: 3px solid #1D4ED8 !important;
     }
 
-    /* Tables Inside Cards */
     .card-surface thead tr {
       background: linear-gradient(180deg, #E8EFF9 0%, #DFE8F5 100%) !important;
       color: #1E293B !important;
@@ -168,7 +223,6 @@
       background-color: #EDF4FF !important;
     }
 
-    /* Auth Screen Card & Tabs */
     #auth-screen .card-surface {
       background: #FFFFFF !important;
       border: 1px solid #B8C7DC !important;
@@ -178,7 +232,6 @@
       background-color: #E7EEF8 !important;
     }
 
-    /* Primary & Action Buttons */
     .btn-primary {
       background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
       color: #FFFFFF !important;
@@ -195,7 +248,6 @@
       cursor: not-allowed;
     }
 
-    /* Checkout Button Emerald Accent for Financial Completion */
     #btn-checkout {
       background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
       border-color: #047857 !important;
@@ -206,7 +258,6 @@
       box-shadow: 0 5px 14px -2px rgba(5, 150, 105, 0.52) !important;
     }
 
-    /* Inputs & Form Controls */
     .input-surface {
       background-color: #F8FAFC !important;
       border: 1px solid #C2CFE0 !important;
@@ -224,7 +275,6 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
     }
 
-    /* Refined Text Contrast & Semantic Accents */
     .text-\[\#64748B\] {
       color: #52637A !important;
     }
@@ -235,7 +285,6 @@
       color: #1D4ED8 !important;
     }
 
-    /* Mobile Hamburger Drawer & Backdrop Transitions */
     @media (max-width: 767px) {
       #mobile-nav-drawer {
         max-height: 0;
@@ -266,16 +315,12 @@
       pointer-events: auto;
     }
 
-    /* =========================================================================
-       COMPLEX INTERACTIVE ANIMATIONS & MICRO-INTERACTIONS (GPU ACCELERATED)
-       ========================================================================= */
     :root {
       --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-in-out-smooth: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* Ambient Breathing Background Glow */
     @keyframes ambientMeshFloat {
       0%, 100% { background-position: 0% 0%, 100% 0%, 0% 0%; }
       50% { background-position: 8% 6%, 92% 8%, 0% 0%; }
@@ -285,7 +330,6 @@
       animation: ambientMeshFloat 18s ease-in-out infinite;
     }
 
-    /* Page / Tab Choreographed Entrance */
     @keyframes pageReveal {
       0% {
         opacity: 0;
@@ -319,13 +363,11 @@
     .tab-content.tab-animating > div:nth-child(3) { animation: cardCascadeUp 0.46s var(--ease-out-expo) 0.12s both; }
     .tab-content.tab-animating > div:nth-child(4) { animation: cardCascadeUp 0.50s var(--ease-out-expo) 0.17s both; }
 
-    /* KPI Cards Staggered Pop on Dashboard */
     #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(1) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.06s both; }
     #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(2) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.12s both; }
     #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(3) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.18s both; }
     #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(4) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.24s both; }
 
-    /* Interactive Card Hover Lift & Sheen */
     .card-surface {
       position: relative;
       transition:
@@ -342,7 +384,6 @@
         0 4px 10px -2px rgba(37, 99, 235, 0.1);
     }
 
-    /* Navigation Button Interactive Indicator & Tactile Feedback */
     .nav-btn {
       position: relative;
       overflow: hidden;
@@ -368,7 +409,6 @@
       transform: scale(1.18) rotate(-4deg);
     }
 
-    /* Mobile Drawer Staggered Item Reveal */
     @media (max-width: 767px) {
       #mobile-nav-drawer .nav-btn {
         opacity: 0;
@@ -386,7 +426,6 @@
       #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(6) { transition-delay: 0.24s; }
     }
 
-    /* Tactile Buttons & Ripple Effect */
     .btn-primary,
     #tab-settings button,
     #tab-settings label[class*="cursor-pointer"],
@@ -429,43 +468,26 @@
       animation: rippleExpand 0.55s var(--ease-out-expo) forwards;
     }
 
-    /* POS Product Card Interactive Tap, Hover & Add-to-Cart Pulse */
-    #pos-product-grid > .card-surface {
-      transition:
-        transform 0.24s var(--ease-spring),
-        box-shadow 0.26s var(--ease-out-expo),
-        border-color 0.2s ease,
-        background 0.2s ease;
-    }
-    #pos-product-grid > .card-surface:hover {
-      transform: translateY(-3px) scale(1.012);
-    }
-    #pos-product-grid > .card-surface:active {
-      transform: scale(0.965);
-    }
-
-    @keyframes posCardAddedPulse {
-      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); border-color: #2563EB; }
-      50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); transform: scale(1.02); }
-      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); transform: scale(1); }
-    }
-    .pos-card-pop {
-      animation: posCardAddedPulse 0.42s var(--ease-out-expo);
-    }
-
-    /* Cart Item Slide-In & Total Price Bump */
-    @keyframes cartItemSlideIn {
+    /* Sorotan baris item keranjang yang baru bertambah */
+    @keyframes cartItemHighlight {
       0% {
-        opacity: 0;
-        transform: translateX(16px) scale(0.96);
+        background-color: #DBEAFE;
+        transform: translateX(8px) scale(0.98);
+      }
+      60% {
+        background-color: #EFF6FF;
+        transform: translateX(0) scale(1);
       }
       100% {
-        opacity: 1;
+        background-color: transparent;
         transform: translateX(0) scale(1);
       }
     }
-    .cart-item-enter {
-      animation: cartItemSlideIn 0.3s var(--ease-spring) both;
+    .cart-item-highlight {
+      border-radius: 8px;
+      padding-left: 6px;
+      padding-right: 6px;
+      animation: cartItemHighlight 0.55s var(--ease-out-expo) both;
     }
 
     @keyframes valueBump {
@@ -511,7 +533,6 @@
       animation: flyParticle 0.56s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
     }
 
-    /* Modal & Confirm Dialog Spring Backdrop + Card Morph */
     @keyframes modalBackdropFade {
       from { opacity: 0; backdrop-filter: blur(0px); }
       to { opacity: 1; backdrop-filter: blur(3px); }
@@ -547,12 +568,10 @@
       animation: modalCardOut 0.2s ease forwards;
     }
 
-    /* Table Row Smooth Hover & Entrance */
     .card-surface tbody tr {
       transition: background-color 0.18s ease, transform 0.18s ease;
     }
 
-    /* Auth Screen Card & Form Switch Transition */
     @keyframes authFormSwitch {
       0% {
         opacity: 0;
@@ -567,7 +586,6 @@
       animation: authFormSwitch 0.32s var(--ease-out-expo) both;
     }
 
-    /* Sync Badge Live Pulse Dot */
     @keyframes livePulseRing {
       0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
       50% { box-shadow: 0 0 0 4px rgba(5, 150, 105, 0); }
@@ -577,7 +595,6 @@
       animation: livePulseRing 2.8s infinite;
     }
 
-    /* Toast Spring Entrance & Smooth Exit */
     @keyframes toastSpringIn {
       0% { transform: translateY(20px) scale(0.92); opacity: 0; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
@@ -593,7 +610,6 @@
       animation: toastSlideOut 0.24s ease forwards;
     }
 
-    /* Checkout Success Celebration Ring */
     @keyframes checkoutSuccessFlash {
       0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.65); }
       70% { box-shadow: 0 0 0 14px rgba(5, 150, 105, 0); }
@@ -603,7 +619,6 @@
       animation: checkoutSuccessFlash 0.65s var(--ease-out-expo);
     }
 
-    /* Respect Reduced Motion Accessibility Preference */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -612,14 +627,20 @@
       }
     }
 
-    @keyframes slideIn {
-      from { transform: translateY(12px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .toast-enter {
-      animation: slideIn 0.2s ease-out forwards;
-    }
     @media print {
+      body * { visibility: hidden; }
+      #receipt-print-area, #receipt-print-area * { visibility: visible; }
+      #receipt-print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        padding: 16px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
     }
@@ -741,7 +762,6 @@
 
     <!-- Sidebar Navigasi -->
     <aside class="no-print app-sidebar sticky top-0 md:static z-40 w-full md:w-64 bg-[#0F172A] border-b md:border-b-0 md:border-r border-[#1E293B] flex-shrink-0 flex flex-col justify-between">
-      <!-- Top Brand Bar + Mobile Hamburger Button -->
       <div class="p-4 sm:p-5 border-b border-[#1E293B] flex items-center justify-between gap-2.5 bg-[#0F172A]">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-lg bg-[#2563EB] text-white flex items-center justify-center font-bold text-lg flex-shrink-0 shadow-md">B</div>
@@ -754,7 +774,6 @@
         <div class="flex items-center gap-2 flex-shrink-0">
           <span id="sync-status-badge" title="Status penyimpanan data online" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#16A34A] border border-[#CBD5E1] flex-shrink-0">Online ✓</span>
 
-          <!-- Tombol Hamburger Mobile -->
           <button type="button" id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Buka menu navigasi"
             class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#1E293B]/90 hover:bg-[#2563EB] active:scale-95 text-white border border-[#334155] transition-all duration-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
             <svg id="hamburger-icon-open" class="w-5 h-5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -767,7 +786,6 @@
         </div>
       </div>
 
-      <!-- Panel Navigasi Lengkap (Drawer Vertikal di Mobile, Sidebar Tetap di Desktop) -->
       <div id="mobile-nav-drawer" class="flex-1 flex flex-col justify-between bg-[#0B1324] md:bg-transparent shadow-2xl md:shadow-none">
         <div class="p-3.5 md:p-3">
           <div class="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-[#1E293B] md:hidden">
@@ -803,7 +821,6 @@
           </nav>
         </div>
 
-        <!-- Active User Session Box -->
         <div class="p-3.5 border-t border-[#1E293B] bg-[#131E36]/95 flex flex-col gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
             <div id="user-avatar" class="w-8 h-8 rounded-full bg-[#2563EB] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-sm">
@@ -908,7 +925,7 @@
       <section id="tab-cashier" class="tab-content hidden space-y-6">
         <div class="card-surface rounded-xl p-5">
           <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A]">Kasir Penjualan</h2>
-          <p class="text-sm text-[#64748B] mt-0.5">Pilih produk untuk dimasukkan ke keranjang belanja</p>
+          <p class="text-sm text-[#64748B] mt-0.5">Klik kartu produk untuk memasukkan ke keranjang belanja</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -939,6 +956,12 @@
                 </div>
                 <input type="number" id="pos-cash-received" min="0" step="100" oninput="updateChange()" placeholder="Masukkan nominal pembayaran"
                   class="input-surface w-full px-3 py-2.5 rounded-lg text-sm transition" />
+                <div class="grid grid-cols-4 gap-1.5 mt-2">
+                  <button type="button" onclick="addQuickCash(10000)" class="py-1.5 px-1 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[11px] font-semibold text-[#0F172A] transition">+10rb</button>
+                  <button type="button" onclick="addQuickCash(20000)" class="py-1.5 px-1 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[11px] font-semibold text-[#0F172A] transition">+20rb</button>
+                  <button type="button" onclick="addQuickCash(50000)" class="py-1.5 px-1 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[11px] font-semibold text-[#0F172A] transition">+50rb</button>
+                  <button type="button" onclick="addQuickCash(100000)" class="py-1.5 px-1 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-[11px] font-semibold text-[#0F172A] transition">+100rb</button>
+                </div>
               </div>
               <div class="flex justify-between text-sm px-1">
                 <span class="text-[#64748B] font-medium">Kembalian</span>
@@ -963,6 +986,14 @@
           <button type="button" onclick="openProductModal()" class="btn-primary px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition">
             + Tambah Produk
           </button>
+        </div>
+
+        <div class="card-surface rounded-xl p-4 flex flex-col sm:flex-row gap-3">
+          <input type="text" id="products-search" oninput="renderAll()" placeholder="Cari nama produk atau kode barang..."
+            class="input-surface flex-1 px-3.5 py-2.5 rounded-lg text-sm" />
+          <select id="products-category-filter" onchange="renderAll()" class="input-surface sm:w-52 px-3.5 py-2.5 rounded-lg text-sm">
+            <option value="">Semua Kategori</option>
+          </select>
         </div>
 
         <div class="card-surface rounded-xl overflow-x-auto">
@@ -1047,8 +1078,20 @@
           </button>
         </div>
 
+        <div class="card-surface rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+          <input type="text" id="reports-search" oninput="renderAll()" placeholder="Cari ID transaksi atau nama barang..."
+            class="input-surface flex-1 px-3.5 py-2.5 rounded-lg text-sm" />
+          <div class="flex items-center gap-2">
+            <input type="date" id="reports-date-filter" onchange="renderAll()"
+              class="input-surface px-3.5 py-2.5 rounded-lg text-sm" title="Filter berdasarkan tanggal" />
+            <button type="button" onclick="resetReportFilters()" class="px-3 py-2.5 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] text-xs font-semibold text-[#334155] transition">
+              Semua
+            </button>
+          </div>
+        </div>
+
         <div class="card-surface rounded-xl overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm min-w-[620px]">
+          <table class="w-full text-left border-collapse text-sm min-w-[700px]">
             <thead>
               <tr class="border-b border-[#CBD5E1] bg-[#E2E8F0]/70 text-[#334155] text-xs uppercase">
                 <th class="py-3.5 px-4 font-semibold">ID Transaksi</th>
@@ -1056,6 +1099,7 @@
                 <th class="py-3.5 px-4 font-semibold">Item Terjual</th>
                 <th class="py-3.5 px-4 font-semibold">Total Omzet</th>
                 <th class="py-3.5 px-4 font-semibold">Est. Laba</th>
+                <th class="py-3.5 px-4 font-semibold text-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="reports-table-body" class="divide-y divide-[#CBD5E1] bg-white"></tbody>
@@ -1090,7 +1134,6 @@
               </p>
             </div>
 
-            <!-- Kelompok 1: Pembaruan & Simulasi -->
             <div class="space-y-2">
               <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Pembaruan & Simulasi</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1103,7 +1146,6 @@
               </div>
             </div>
 
-            <!-- Kelompok 2: File Cadangan di Perangkat -->
             <div class="space-y-2 pt-1 border-t border-[#E2E8F0]">
               <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] pt-2">File Cadangan di Perangkat</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1118,7 +1160,6 @@
               <p class="text-[11px] text-[#64748B]">Gunakan file cadangan berformat <b>.json</b> yang sebelumnya diunduh dari aplikasi ini.</p>
             </div>
 
-            <!-- Kelompok 3: Zona Berbahaya -->
             <div class="pt-3 border-t border-[#CBD5E1] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
               <p class="text-[11px] text-[#64748B]">Ingin mulai pencatatan dari nol?</p>
               <button type="button" onclick="resetAllData()" class="w-full sm:w-auto bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-300 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
@@ -1184,6 +1225,50 @@
     </div>
   </div>
 
+  <!-- MODAL STRUK TRANSAKSI -->
+  <div id="receipt-modal" onclick="if(event.target.id==='receipt-modal') closeReceiptModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl border border-[#CBD5E1] max-w-sm w-full p-6 space-y-4 shadow-xl" onclick="event.stopPropagation()">
+      <div id="receipt-print-area" class="space-y-3 text-xs text-[#0F172A]">
+        <div class="text-center border-b border-dashed border-[#CBD5E1] pb-3">
+          <h3 id="receipt-store-name" class="text-base font-bold text-[#0F172A]">BizTrack</h3>
+          <p class="text-[11px] text-[#64748B] mt-0.5">Struk Pembayaran Kasir</p>
+        </div>
+        <div class="flex justify-between text-[11px] text-[#64748B]">
+          <span id="receipt-tx-id" class="font-mono font-semibold text-[#0F172A]">TRX-000</span>
+          <span id="receipt-tx-date">-</span>
+        </div>
+        <div id="receipt-items-list" class="border-y border-dashed border-[#CBD5E1] py-2.5 space-y-1.5"></div>
+        <div class="space-y-1 pt-1">
+          <div class="flex justify-between font-bold text-sm text-[#0F172A]">
+            <span>Total Bayar</span>
+            <span id="receipt-total">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-[#64748B]">
+            <span>Tunai Diterima</span>
+            <span id="receipt-cash">Rp 0</span>
+          </div>
+          <div class="flex justify-between font-bold text-[#059669]">
+            <span>Kembalian</span>
+            <span id="receipt-change">Rp 0</span>
+          </div>
+        </div>
+        <p class="text-center text-[11px] text-[#64748B] pt-2 border-t border-dashed border-[#CBD5E1]">Terima kasih atas kunjungan Anda!</p>
+      </div>
+
+      <div class="no-print grid grid-cols-2 gap-2 pt-2 border-t border-[#CBD5E1]">
+        <button type="button" onclick="printReceipt()" class="btn-primary py-2.5 px-3 rounded-lg text-xs font-semibold shadow-sm transition">
+          🖨️ Cetak Struk
+        </button>
+        <button type="button" onclick="copyReceiptText()" class="py-2.5 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-300 text-xs font-semibold transition">
+          📋 Salin Teks Struk
+        </button>
+      </div>
+      <button type="button" onclick="closeReceiptModal()" class="no-print w-full py-2 text-xs font-semibold text-[#64748B] hover:text-[#0F172A] bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] rounded-lg transition">
+        Tutup
+      </button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. SUPABASE CLOUD CONFIGURATION & STORAGE KEYS
@@ -1196,16 +1281,15 @@
     const ACTIVE_SESSION_KEY = 'payvora_active_session_v2';
     const USER_DATA_PREFIX = 'payvora_workspace_data_v2_';
 
-    let currentSession = null; // { type: 'user' | 'guest', username: string, storageId: string }
+    let currentSession = null;
     let appState = getDefaultWorkspaceState();
     let cart = [];
 
-    // State kontrol sinkronisasi & konkurensi
     let cloudVersion = null;
     let hasUnsyncedChanges = false;
     let isSyncing = false;
     let isCheckingOut = false;
-    let pendingTxAttempt = null; // Menyimpan ID transaksi aktif untuk retry idempoten jika timeout
+    let pendingTxAttempt = null;
     let realtimeChannel = null;
 
     function getDefaultWorkspaceState(storeLabel = 'Toko Anda') {
@@ -1460,7 +1544,6 @@
           return showAuthFeedback('Pendaftaran gagal diproses oleh server.');
         }
 
-        // Inisialisasi workspace awal via RPC tervalidasi auth.uid()
         const initialWorkspace = getDefaultWorkspaceState(`Toko ${rawUsername}`);
         const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('payvora_save_workspace', {
           p_username: rawUsername,
@@ -1490,7 +1573,7 @@
         showAuthFeedback('Koneksi gagal: ' + (err.message || 'Periksa jaringan internet Anda.'));
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Daftar & Buat Workspace Cloud';
+        btn.textContent = 'Daftar & Buka Toko Baru';
       }
     }
 
@@ -1533,7 +1616,7 @@
         showAuthFeedback('Gagal terhubung ke server: ' + (err.message || 'Periksa internet Anda.'));
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Masuk ke Workspace Cloud';
+        btn.textContent = 'Masuk ke Toko Saya';
       }
     }
 
@@ -1626,7 +1709,6 @@
             if (!payload || !payload.new || !payload.new.workspace_data) return;
             const incomingVersion = Number(payload.new.version);
 
-            // Abaikan event pantulan dari penyimpanan perangkat ini sendiri
             if (cloudVersion !== null && Number.isFinite(incomingVersion) && incomingVersion <= cloudVersion) {
               return;
             }
@@ -1706,7 +1788,6 @@
             dirty: Boolean(parsed.dirty)
           } : null;
         }
-        // Kompatibilitas dengan cache versi lama sebelum __payvoraMeta
         const legacyValidated = validateWorkspaceSchema(parsed);
         return legacyValidated ? { data: legacyValidated, version: null, dirty: false } : null;
       } catch {
@@ -1807,7 +1888,6 @@
           const validatedCloud = validateWorkspaceSchema(data.workspace_data);
 
           if (validatedCloud) {
-            // Jangan menimpa perubahan lokal yang belum sempat terkirim jika ada
             if (hasUnsyncedChanges && !forceDiscardDirty) {
               updateSyncBadge('error', 'Ada catatan baru yang belum terkirim ke internet. Klik "Kirim Ulang Sekarang".');
               return false;
@@ -1821,7 +1901,6 @@
             renderAll();
           }
         } else {
-          // Buat baris cloud pertama kali menggunakan RPC berbasis auth.uid()
           const { data: initRes, error: initErr } = await supabaseClient.rpc('payvora_save_workspace', {
             p_username: currentSession.username,
             p_workspace_data: appState,
@@ -1850,7 +1929,6 @@
     async function saveState({ forceOverwrite = false } = {}) {
       if (!currentSession) return false;
 
-      // Selalu amankan ke cache lokal terlebih dahulu dengan tanda dirty=true untuk user cloud
       const isCloudUser = currentSession.type === 'user';
       if (isCloudUser) hasUnsyncedChanges = true;
       writeLocalCache(appState, cloudVersion, isCloudUser);
@@ -2136,6 +2214,8 @@
             isoDate: localISO,
             items: [{ id: 'demo_1', name: 'Indomie Goreng', qty: 5, price: 3500, cost: 2700 }],
             total: 17500,
+            cashReceived: 20000,
+            change: 2500,
             profit: 4000
           }
         ]
@@ -2260,6 +2340,15 @@
       }
       if (!Number.isFinite(price) || price <= 0) {
         return showToast('Harga jual harus lebih besar dari Rp 0.', 'error');
+      }
+      if (price < cost) {
+        const allowLoss = await showConfirmDialog({
+          title: 'Harga Jual Lebih Rendah dari Modal',
+          message: `Harga jual (${formatRp(price)}) lebih kecil daripada harga modal (${formatRp(cost)}). Apakah Anda yakin ingin menyimpan produk dengan kondisi rugi?`,
+          confirmLabel: 'Ya, Tetap Simpan',
+          danger: true
+        });
+        if (!allowLoss) return;
       }
       if (!Number.isInteger(stock) || stock < 0) {
         return showToast('Jumlah stok harus berupa bilangan bulat 0 atau lebih.', 'error');
@@ -2396,9 +2485,11 @@
     }
 
     // =========================================================================
-    // 9. CASHIER POS & ATOMIC DATABASE CHECKOUT
+    // 9. CASHIER POS & VISUAL MICRO-INTERACTIONS
     // =========================================================================
     let lastAddedCartId = null;
+    let recentlyFlashedProductId = null;
+    let flashResetTimer = null;
 
     function spawnFlyToCartParticle(sourceEl) {
       const cartEl = document.getElementById('pos-total');
@@ -2423,6 +2514,17 @@
       setTimeout(() => dot.remove(), 580);
     }
 
+    function spawnCardFloatingPlus(cardEl) {
+      if (!cardEl) return;
+      const plusEl = document.createElement('span');
+      plusEl.className = 'floating-plus';
+      plusEl.textContent = '+1';
+      cardEl.appendChild(plusEl);
+      setTimeout(() => {
+        if (plusEl.parentNode) plusEl.remove();
+      }, 660);
+    }
+
     function addToCart(prodId, cardEl = null) {
       const prod = appState.products.find(p => p.id === prodId);
       if (!prod) return;
@@ -2439,16 +2541,29 @@
         cart.push({ id: prod.id, name: prod.name, price: prod.price, cost: prod.cost, qty: 1 });
       }
       lastAddedCartId = prodId;
+      recentlyFlashedProductId = prodId;
       pendingTxAttempt = null;
 
       if (cardEl) {
-        cardEl.classList.remove('pos-card-pop');
-        void cardEl.offsetWidth;
-        cardEl.classList.add('pos-card-pop');
         spawnFlyToCartParticle(cardEl);
       }
 
       renderPOS({ animateTotal: true });
+
+      // Picu kilatan hijau + "+1" melayang pada kartu yang baru dirender ulang
+      const refreshedCard = document.querySelector(`#pos-product-grid [data-prod-id="${CSS.escape(prodId)}"]`);
+      if (refreshedCard) {
+        refreshedCard.classList.remove('just-added');
+        void refreshedCard.offsetWidth;
+        refreshedCard.classList.add('just-added');
+        spawnCardFloatingPlus(refreshedCard);
+
+        clearTimeout(flashResetTimer);
+        flashResetTimer = setTimeout(() => {
+          refreshedCard.classList.remove('just-added');
+          recentlyFlashedProductId = null;
+        }, 340);
+      }
     }
 
     function updateCartQty(prodId, delta) {
@@ -2460,17 +2575,19 @@
         cart.splice(idx, 1);
       } else if (prod && newQty <= prod.stock) {
         cart[idx].qty = newQty;
+        if (delta > 0) lastAddedCartId = prodId;
       } else {
         showToast('Jumlah melebihi stok yang tersedia.', 'warning');
       }
       pendingTxAttempt = null;
-      renderPOS();
+      renderPOS({ animateTotal: delta > 0 });
     }
 
     function clearCart() {
       if (cart.length === 0) return;
       cart = [];
       pendingTxAttempt = null;
+      recentlyFlashedProductId = null;
       document.getElementById('pos-cash-received').value = '';
       renderPOS();
     }
@@ -2483,6 +2600,13 @@
       const total = getCartTotal();
       if (total <= 0) return;
       document.getElementById('pos-cash-received').value = total;
+      updateChange();
+    }
+
+    function addQuickCash(amount) {
+      const input = document.getElementById('pos-cash-received');
+      const current = Number(input.value) || 0;
+      input.value = current + amount;
       updateChange();
     }
 
@@ -2534,7 +2658,6 @@
       const formattedTime = now.toLocaleString('id-ID');
       const localISO = getLocalDateISO(now);
 
-      // Pertahankan ID transaksi yang sama jika pengguna menekan ulang setelah timeout jaringan (Idempotensi)
       const cartSignature = JSON.stringify(cart.map(c => ({ id: c.id, qty: c.qty }))) + `_${cash}`;
       if (!pendingTxAttempt || pendingTxAttempt.signature !== cartSignature) {
         pendingTxAttempt = {
@@ -2544,9 +2667,6 @@
       }
       const txId = pendingTxAttempt.txId;
 
-      // =====================================================================
-      // JALUR A: AKUN CLOUD SUPABASE -> TRANSAKSI ATOMIK DI POSTGRESQL (RPC)
-      // =====================================================================
       if (currentSession && currentSession.type === 'user') {
         if (!navigator.onLine) {
           return showToast('Transaksi akun online membutuhkan koneksi internet agar stok tetap akurat.', 'error');
@@ -2578,7 +2698,6 @@
 
           if (!rpcRes || !rpcRes.ok) {
             updateSyncBadge('synced');
-            // Jika stok di server berubah karena perangkat lain menjual lebih dulu, tarik state terbaru
             if (rpcRes && (rpcRes.code === 'INSUFFICIENT_STOCK' || rpcRes.code === 'PRODUCT_NOT_FOUND')) {
               pendingTxAttempt = null;
               await loadState({ showErrorToast: false });
@@ -2586,7 +2705,6 @@
             return showToast(rpcRes?.message || 'Transaksi ditolak oleh server.', 'error');
           }
 
-          // Server telah mengonfirmasi transaksi berhasil & stok sudah berkurang secara atomik
           const validated = validateWorkspaceSchema(rpcRes.workspace_data);
           if (validated) {
             appState = validated;
@@ -2613,6 +2731,7 @@
             checkoutBtn.classList.add('checkout-flash');
           }
           showToast(`Transaksi ${txId} selesai${dupNote}! Kembalian: ${formatRp(confirmedChange)}.`, 'success');
+          openReceiptModal(txId);
         } catch (err) {
           console.error('Atomic checkout error:', err);
           updateSyncBadge('error', 'Transaksi belum terkonfirmasi karena gangguan koneksi. Tekan Selesaikan Transaksi untuk mencoba ulang dengan aman.');
@@ -2627,56 +2746,190 @@
         return;
       }
 
-      // =====================================================================
-      // JALUR B: MODE GUEST -> PENYIMPANAN LOKAL BROWSER
-      // =====================================================================
-      for (const item of cart) {
-        const liveProd = appState.products.find(p => p.id === item.id);
-        if (!liveProd || liveProd.stock < item.qty) {
-          return showToast(`Stok "${item.name}" tidak mencukupi untuk menyelesaikan transaksi.`, 'error');
-        }
-      }
+      isCheckingOut = true;
+      const guestBtn = document.getElementById('btn-checkout');
+      if (guestBtn) guestBtn.disabled = true;
 
-      let profit = 0;
-      cart.forEach(item => {
-        const prod = appState.products.find(p => p.id === item.id);
+      try {
+        for (const item of cart) {
+          const liveProd = appState.products.find(p => p.id === item.id);
+          if (!liveProd || liveProd.stock < item.qty) {
+            return showToast(`Stok "${item.name}" tidak mencukupi untuk menyelesaikan transaksi.`, 'error');
+          }
+        }
+
+        let profit = 0;
+        cart.forEach(item => {
+          const prod = appState.products.find(p => p.id === item.id);
+          if (prod) {
+            prod.stock = Math.max(0, prod.stock - item.qty);
+            profit += (item.price - item.cost) * item.qty;
+            appState.stockLogs.unshift({
+              id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              date: formattedTime,
+              productName: prod.name,
+              type: 'OUT',
+              qty: item.qty,
+              note: `Penjualan Kasir (${txId})`
+            });
+          }
+        });
+
+        const changeAmount = cash - total;
+        appState.sales.unshift({
+          id: txId,
+          date: formattedTime,
+          isoDate: localISO,
+          items: cart.map(c => ({ id: c.id, name: c.name, qty: c.qty, price: c.price, cost: c.cost })),
+          total,
+          cashReceived: cash,
+          change: changeAmount,
+          profit
+        });
+
+        cart = [];
+        pendingTxAttempt = null;
+        document.getElementById('pos-cash-received').value = '';
+        await saveState();
+        if (guestBtn) {
+          guestBtn.classList.remove('checkout-flash');
+          void guestBtn.offsetWidth;
+          guestBtn.classList.add('checkout-flash');
+        }
+        showToast(`Transaksi ${txId} selesai! Kembalian: ${formatRp(changeAmount)}.`, 'success');
+        openReceiptModal(txId);
+      } finally {
+        isCheckingOut = false;
+        if (guestBtn) guestBtn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 9B. STRUK TRANSAKSI & PEMBATALAN (VOID) TRANSAKSI
+    // =========================================================================
+    let activeReceiptSale = null;
+
+    function openReceiptModal(txId) {
+      const sale = appState.sales.find(s => s.id === txId);
+      if (!sale) return;
+      activeReceiptSale = sale;
+
+      document.getElementById('receipt-store-name').textContent = appState.storeName;
+      document.getElementById('receipt-tx-id').textContent = sale.id;
+      document.getElementById('receipt-tx-date').textContent = sale.date;
+
+      document.getElementById('receipt-items-list').innerHTML = sale.items.map(it => `
+        <div class="flex justify-between items-start gap-2">
+          <div>
+            <p class="font-medium text-[#0F172A]">${escapeHTML(it.name)}</p>
+            <p class="text-[11px] text-[#64748B]">${it.qty} x ${formatRp(it.price)}</p>
+          </div>
+          <span class="font-semibold text-[#0F172A]">${formatRp(it.qty * it.price)}</span>
+        </div>
+      `).join('');
+
+      const cashVal = Number.isFinite(Number(sale.cashReceived)) ? Number(sale.cashReceived) : sale.total;
+      const changeVal = Number.isFinite(Number(sale.change)) ? Number(sale.change) : Math.max(0, cashVal - sale.total);
+
+      document.getElementById('receipt-total').textContent = formatRp(sale.total);
+      document.getElementById('receipt-cash').textContent = formatRp(cashVal);
+      document.getElementById('receipt-change').textContent = formatRp(changeVal);
+
+      const modal = document.getElementById('receipt-modal');
+      const card = modal.firstElementChild;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex', 'modal-backdrop-enter');
+      if (card) {
+        card.classList.remove('modal-card-exit');
+        card.classList.add('modal-card-enter');
+      }
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receipt-modal');
+      const card = modal.firstElementChild;
+      if (card) {
+        card.classList.remove('modal-card-enter');
+        card.classList.add('modal-card-exit');
+      }
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex', 'modal-backdrop-enter');
+        if (card) card.classList.remove('modal-card-exit');
+      }, 180);
+    }
+
+    function printReceipt() {
+      window.print();
+    }
+
+    async function copyReceiptText() {
+      if (!activeReceiptSale) return;
+      const s = activeReceiptSale;
+      const cashVal = Number.isFinite(Number(s.cashReceived)) ? Number(s.cashReceived) : s.total;
+      const changeVal = Number.isFinite(Number(s.change)) ? Number(s.change) : Math.max(0, cashVal - s.total);
+
+      const lines = [
+        `*${appState.storeName}*`,
+        `No: ${s.id}`,
+        `Waktu: ${s.date}`,
+        `------------------------`,
+        ...s.items.map(it => `${it.name} (${it.qty}x ${formatRp(it.price)}) = ${formatRp(it.qty * it.price)}`),
+        `------------------------`,
+        `Total: ${formatRp(s.total)}`,
+        `Tunai: ${formatRp(cashVal)}`,
+        `Kembalian: ${formatRp(changeVal)}`,
+        `Terima kasih!`
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('Teks struk berhasil disalin (siap ditempel ke WhatsApp).', 'success');
+      } catch {
+        showToast('Gagal menyalin teks struk.', 'error');
+      }
+    }
+
+    async function voidTransaction(txId) {
+      const idx = appState.sales.findIndex(s => s.id === txId);
+      if (idx === -1) return;
+      const sale = appState.sales[idx];
+
+      const ok = await showConfirmDialog({
+        title: 'Batalkan (Void) Transaksi?',
+        message: `Transaksi ${sale.id} senilai ${formatRp(sale.total)} akan dihapus dari laporan dan stok barang akan dikembalikan otomatis.`,
+        confirmLabel: 'Ya, Batalkan Transaksi',
+        danger: true
+      });
+      if (!ok) return;
+
+      const nowStr = new Date().toLocaleString('id-ID');
+      sale.items.forEach(item => {
+        const prod = appState.products.find(p => p.id === item.id)
+          || appState.products.find(p => p.name.toLowerCase() === item.name.toLowerCase());
         if (prod) {
-          prod.stock = Math.max(0, prod.stock - item.qty);
-          profit += (item.price - item.cost) * item.qty;
+          prod.stock += item.qty;
           appState.stockLogs.unshift({
             id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            date: formattedTime,
+            date: nowStr,
             productName: prod.name,
-            type: 'OUT',
+            type: 'IN',
             qty: item.qty,
-            note: `Penjualan Kasir (${txId})`
+            note: `Pembatalan / Void Transaksi (${sale.id})`
           });
         }
       });
 
-      const changeAmount = cash - total;
-      appState.sales.unshift({
-        id: txId,
-        date: formattedTime,
-        isoDate: localISO,
-        items: cart.map(c => ({ id: c.id, name: c.name, qty: c.qty, price: c.price, cost: c.cost })),
-        total,
-        cashReceived: cash,
-        change: changeAmount,
-        profit
-      });
+      appState.sales.splice(idx, 1);
+      const saved = await saveState();
+      if (saved) showToast(`Transaksi ${sale.id} dibatalkan dan stok dikembalikan.`, 'info');
+    }
 
-      cart = [];
-      pendingTxAttempt = null;
-      document.getElementById('pos-cash-received').value = '';
-      await saveState();
-      const checkoutBtn = document.getElementById('btn-checkout');
-      if (checkoutBtn) {
-        checkoutBtn.classList.remove('checkout-flash');
-        void checkoutBtn.offsetWidth;
-        checkoutBtn.classList.add('checkout-flash');
-      }
-      showToast(`Transaksi ${txId} selesai! Kembalian: ${formatRp(changeAmount)}.`, 'success');
+    function resetReportFilters() {
+      const searchEl = document.getElementById('reports-search');
+      const dateEl = document.getElementById('reports-date-filter');
+      if (searchEl) searchEl.value = '';
+      if (dateEl) dateEl.value = '';
+      renderAll();
     }
 
     // =========================================================================
@@ -2828,8 +3081,27 @@
           </div>`).join('')
         : '<div class="p-3 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] text-xs text-[#64748B]">Belum ada transaksi penjualan.</div>';
 
-      document.getElementById('products-table-body').innerHTML = appState.products.length
-        ? appState.products.map(p => `
+      const catFilterEl = document.getElementById('products-category-filter');
+      const prodSearchQ = (document.getElementById('products-search')?.value || '').toLowerCase().trim();
+      const selectedCat = catFilterEl ? catFilterEl.value : '';
+      if (catFilterEl) {
+        const categories = [...new Set(appState.products.map(p => p.category).filter(Boolean))].sort();
+        catFilterEl.innerHTML = '<option value="">Semua Kategori</option>' +
+          categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+        if (selectedCat && categories.includes(selectedCat)) {
+          catFilterEl.value = selectedCat;
+        }
+      }
+
+      const activeCatFilter = catFilterEl ? catFilterEl.value : '';
+      const filteredProducts = appState.products.filter(p => {
+        const matchesQuery = !prodSearchQ || p.name.toLowerCase().includes(prodSearchQ) || p.sku.toLowerCase().includes(prodSearchQ);
+        const matchesCat = !activeCatFilter || p.category === activeCatFilter;
+        return matchesQuery && matchesCat;
+      });
+
+      document.getElementById('products-table-body').innerHTML = filteredProducts.length
+        ? filteredProducts.map(p => `
           <tr class="hover:bg-[#F1F5F9]/70 transition">
             <td class="py-3.5 px-4 font-mono text-xs text-[#64748B]">${escapeHTML(p.sku)}</td>
             <td class="py-3.5 px-4 font-medium text-[#0F172A]">${escapeHTML(p.name)}</td>
@@ -2850,7 +3122,11 @@
               <button type="button" onclick="deleteProduct('${escapeHTML(p.id)}')" class="text-[#DC2626] hover:underline text-xs font-semibold">Hapus</button>
             </td>
           </tr>`).join('')
-        : '<tr><td colspan="7" class="py-10 text-center text-[#64748B] bg-white">Belum ada produk. Klik "+ Tambah Produk" untuk mulai mengisi barang dagangan.</td></tr>';
+        : `<tr><td colspan="7" class="py-10 text-center text-[#64748B] bg-white">${
+            appState.products.length === 0
+              ? 'Belum ada produk. Klik "+ Tambah Produk" untuk mulai mengisi barang dagangan.'
+              : 'Tidak ada produk yang cocok dengan pencarian atau filter kategori.'
+          }</td></tr>`;
 
       const stockSelect = document.getElementById('stock-product-select');
       const prevSelected = stockSelect.value;
@@ -2878,16 +3154,33 @@
           </tr>`).join('')
         : '<tr><td colspan="5" class="py-10 text-center text-[#64748B] bg-white">Belum ada riwayat perubahan stok.</td></tr>';
 
-      document.getElementById('reports-table-body').innerHTML = appState.sales.length
-        ? appState.sales.map(s => `
+      const repSearchQ = (document.getElementById('reports-search')?.value || '').toLowerCase().trim();
+      const repDateFilter = document.getElementById('reports-date-filter')?.value || '';
+      const filteredSales = appState.sales.filter(s => {
+        const matchesDate = !repDateFilter || s.isoDate === repDateFilter;
+        const itemNames = s.items.map(i => i.name.toLowerCase()).join(' ');
+        const matchesQuery = !repSearchQ || s.id.toLowerCase().includes(repSearchQ) || itemNames.includes(repSearchQ);
+        return matchesDate && matchesQuery;
+      });
+
+      document.getElementById('reports-table-body').innerHTML = filteredSales.length
+        ? filteredSales.map(s => `
           <tr class="hover:bg-[#F1F5F9]/70">
             <td class="py-3.5 px-4 font-mono text-xs font-semibold text-[#2563EB]">${escapeHTML(s.id)}</td>
             <td class="py-3.5 px-4 text-xs text-[#64748B]">${escapeHTML(s.date)}</td>
             <td class="py-3.5 px-4 text-xs text-[#0F172A]">${escapeHTML(s.items.map(i => `${i.name} (${i.qty}x)`).join(', '))}</td>
             <td class="py-3.5 px-4 font-semibold text-[#0F172A]">${formatRp(s.total)}</td>
             <td class="py-3.5 px-4 font-semibold text-[#16A34A]">${formatRp(s.profit)}</td>
+            <td class="py-3.5 px-4 text-right space-x-2.5 whitespace-nowrap">
+              <button type="button" onclick="openReceiptModal('${escapeHTML(s.id)}')" class="text-[#2563EB] hover:text-[#1D4ED8] hover:underline text-xs font-semibold">Struk</button>
+              <button type="button" onclick="voidTransaction('${escapeHTML(s.id)}')" class="text-[#DC2626] hover:underline text-xs font-semibold">Batal</button>
+            </td>
           </tr>`).join('')
-        : '<tr><td colspan="5" class="py-10 text-center text-[#64748B] bg-white">Belum ada riwayat penjualan.</td></tr>';
+        : `<tr><td colspan="6" class="py-10 text-center text-[#64748B] bg-white">${
+            appState.sales.length === 0
+              ? 'Belum ada riwayat penjualan.'
+              : 'Tidak ada transaksi yang cocok dengan filter pencarian/tanggal.'
+          }</td></tr>`;
 
       renderPOS();
     }
@@ -2898,25 +3191,39 @@
         p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)
       );
 
+      const cartQtyMap = new Map(cart.map(c => [c.id, c.qty]));
+
       document.getElementById('pos-product-grid').innerHTML = filtered.length
-        ? filtered.map(p => `
-          <div onclick="addToCart('${escapeHTML(p.id)}', this)" class="cursor-pointer card-surface p-4 rounded-xl hover:border-[#2563EB] hover:shadow-md transition flex justify-between items-center gap-3">
+        ? filtered.map(p => {
+          const inCartQty = cartQtyMap.get(p.id) || 0;
+          const remainingStock = Math.max(0, p.stock - inCartQty);
+          const isFlashed = p.id === recentlyFlashedProductId;
+          return `
+          <div data-prod-id="${escapeHTML(p.id)}" onclick="addToCart('${escapeHTML(p.id)}', this)"
+            class="cursor-pointer card-surface ${inCartQty > 0 ? 'in-cart-card' : ''} ${isFlashed ? 'just-added' : ''} p-4 rounded-xl flex justify-between items-start gap-3">
             <div class="min-w-0">
-              <p class="text-[11px] font-mono text-[#64748B]">${escapeHTML(p.sku)}</p>
-              <h4 class="font-semibold text-[#0F172A] text-sm truncate">${escapeHTML(p.name)}</h4>
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="text-[11px] font-mono text-[#64748B]">${escapeHTML(p.sku)}</p>
+                ${inCartQty > 0 ? `<span class="cart-qty-badge">${inCartQty}x di keranjang</span>` : ''}
+              </div>
+              <h4 class="font-semibold text-[#0F172A] text-sm truncate mt-0.5">${escapeHTML(p.name)}</h4>
               <p class="text-[#2563EB] font-bold text-sm mt-1">${formatRp(p.price)}</p>
             </div>
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg flex-shrink-0 ${
-              p.stock > 0
-                ? 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A]'
-                : 'bg-red-50 text-[#DC2626] border border-red-200'
-            }">Stok: ${p.stock}</span>
-          </div>`).join('')
+            <div class="flex flex-col items-end gap-1 flex-shrink-0">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg ${
+                remainingStock > 0
+                  ? 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A]'
+                  : 'bg-red-50 text-[#DC2626] border border-red-200'
+              }">${inCartQty > 0 ? `Sisa: ${remainingStock}` : `Stok: ${p.stock}`}</span>
+              <span class="text-[10px] font-medium text-[#64748B]">+ Klik tambah</span>
+            </div>
+          </div>`;
+        }).join('')
         : '<div class="col-span-2 card-surface p-8 rounded-xl text-center text-sm text-[#64748B]">Produk tidak ditemukan.</div>';
 
       document.getElementById('pos-cart-items').innerHTML = cart.length
         ? cart.map(c => `
-          <div class="${c.id === lastAddedCartId ? 'cart-item-enter' : ''} flex items-center justify-between gap-2 pb-2.5 border-b border-[#CBD5E1]">
+          <div class="${c.id === lastAddedCartId ? 'cart-item-highlight' : ''} flex items-center justify-between gap-2 py-1.5 border-b border-[#CBD5E1]">
             <div class="min-w-0">
               <p class="font-medium text-[#0F172A] text-xs truncate">${escapeHTML(c.name)}</p>
               <p class="text-xs text-[#64748B]">${formatRp(c.price)} x ${c.qty}</p>
@@ -2942,7 +3249,6 @@
       updateChange();
     }
 
-    // Global Tactile Ripple Effect on Interactive Buttons
     document.addEventListener('pointerdown', (e) => {
       const target = e.target.closest('.btn-primary, .nav-btn, #tab-settings button, #tab-settings label');
       if (!target || target.disabled) return;
