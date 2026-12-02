@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -61,11 +62,6 @@
     .app-sidebar > div:first-child > div:first-child {
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.14) 0%, rgba(11, 19, 36, 0.4) 100%) !important;
       border-bottom-color: var(--border-navy) !important;
-    }
-
-    .app-sidebar > div:last-child {
-      background: rgba(19, 30, 54, 0.92) !important;
-      border-top-color: var(--border-navy) !important;
     }
 
     .tab-active {
@@ -370,6 +366,7 @@
     .btn-primary,
     #tab-settings button,
     #tab-settings label[class*="cursor-pointer"],
+    #tab-account button,
     #pos-cart-items button {
       transition:
         transform 0.08s ease,
@@ -380,6 +377,7 @@
     .btn-primary:active:not(:disabled),
     #tab-settings button:active,
     #tab-settings label[class*="cursor-pointer"]:active,
+    #tab-account button:active,
     #pos-cart-items button:active {
       transform: scale(0.97);
     }
@@ -499,13 +497,11 @@
       -webkit-user-select: none;
     }
 
-    /* Stabilkan tinggi layar di browser mobile (dynamic viewport) */
     .min-h-screen {
       min-height: 100vh;
       min-height: 100dvh;
     }
 
-    /* Isolasi efek hover hanya untuk perangkat dengan kursor/pointer akurat */
     @media (hover: none) and (pointer: coarse) {
       #pos-product-grid > .card-surface:hover,
       .card-surface tbody tr:hover,
@@ -524,9 +520,7 @@
       }
     }
 
-    /* Optimasi khusus layar HP (< 768px) */
     @media (max-width: 767px) {
-      /* Matikan background-attachment fixed & kurangi blur berat agar scroll 60fps mulus */
       html, body {
         background-attachment: scroll !important;
       }
@@ -537,14 +531,14 @@
       }
       #confirm-modal,
       #product-modal,
-      #receipt-modal {
+      #receipt-modal,
+      #verify-password-modal {
         background-color: rgba(15, 23, 42, 0.65) !important;
       }
       #mobile-nav-backdrop {
         background-color: rgba(2, 6, 23, 0.68) !important;
       }
 
-      /* Cegah auto-zoom paksa iOS/Android saat mengetik di input/select */
       input[type="text"],
       input[type="password"],
       input[type="number"],
@@ -555,7 +549,6 @@
         font-size: 16px !important;
       }
 
-      /* Perbesar area sentuh (min 44px) & ergonomi ibu jari */
       #pos-product-grid > .card-surface {
         min-height: 76px;
         padding: 14px !important;
@@ -566,7 +559,6 @@
         border-color: #2563EB !important;
       }
 
-      /* Tombol +/- keranjang ramah jari */
       #pos-cart-items button[data-action="update-cart-qty"] {
         width: 38px !important;
         height: 38px !important;
@@ -574,7 +566,6 @@
         border-radius: 10px !important;
       }
 
-      /* Tombol nominal cepat & checkout lebih tinggi & mudah ditekan */
       #tab-cashier .grid.grid-cols-4 button {
         min-height: 40px;
         font-size: 12px !important;
@@ -584,14 +575,13 @@
         font-size: 15px !important;
       }
 
-      /* Modal dialog di HP muncul nyaman dari bawah / tengah dengan safe-area */
       #confirm-modal,
       #product-modal,
-      #receipt-modal {
+      #receipt-modal,
+      #verify-password-modal {
         padding-bottom: max(16px, env(safe-area-inset-bottom));
       }
 
-      /* Toast di atas safe area bawah */
       #toast-container {
         bottom: max(14px, env(safe-area-inset-bottom));
         right: 0;
@@ -599,7 +589,6 @@
         max-width: 100%;
       }
 
-      /* Optimasi rendering daftar panjang */
       #pos-product-grid > .card-surface,
       #products-table-body tr,
       #stock-history-body tr,
@@ -609,7 +598,6 @@
       }
     }
 
-    /* Bar ringkas keranjang melayang di HP saat tab Kasir aktif */
     #mobile-pos-quickbar {
       padding-bottom: max(12px, env(safe-area-inset-bottom));
     }
@@ -631,13 +619,56 @@
         </div>
       </div>
       <div class="flex justify-end gap-2.5 pt-3 border-t border-[#CBD5E1]">
-        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 text-sm font-medium text-[#64748B] hover:text-[#0F172A] bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] rounded-lg transition">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 text-sm font-medium text-[#64748B] hover:text-[#0F172A] bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] rounded-lg transition">
           Batal
         </button>
-        <button id="confirm-ok-btn" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition shadow-sm">
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition shadow-sm">
           Ya, Lanjutkan
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL VERIFIKASI PASSWORD SAAT INI (UNTUK MELIHAT PASSWORD) -->
+  <div id="verify-password-modal" onclick="if(event.target.id==='verify-password-modal') closeVerifyPasswordModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl border border-[#CBD5E1] max-w-md w-full p-6 shadow-xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3 border-b border-[#CBD5E1] pb-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-[#1D4ED8] flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-[#0F172A]">Verifikasi Keamanan Akun</h3>
+            <p class="text-xs text-[#64748B] mt-0.5">Lindungi akun saat perangkat kasir dipakai bersama</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeVerifyPasswordModal()" class="text-[#64748B] hover:text-[#0F172A] text-xl font-bold px-1.5 leading-none">&times;</button>
+      </div>
+
+      <form onsubmit="submitVerifyPassword(event)" class="space-y-4">
+        <p class="text-xs text-[#334155] leading-relaxed">
+          Masukkan <strong>Password Saat Ini</strong> untuk membuka kunci dan menampilkan sandi akun Anda selama 20 detik.
+        </p>
+
+        <div id="verify-pw-error" class="hidden rounded-lg p-3 text-xs font-medium border bg-red-50 border-red-200 text-[#DC2626]"></div>
+
+        <div>
+          <label for="verify-current-pw-input" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Password Saat Ini *</label>
+          <input type="password" id="verify-current-pw-input" autocomplete="current-password" placeholder="Ketik password akun Anda saat ini"
+            class="input-surface w-full px-3.5 py-2.5 rounded-xl text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2 border-t border-[#CBD5E1]">
+          <button type="button" onclick="closeVerifyPasswordModal()" class="px-4 py-2.5 text-sm font-medium text-[#64748B] hover:text-[#0F172A] bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] rounded-xl transition">
+            Batal
+          </button>
+          <button type="submit" id="btn-verify-pw-submit" class="btn-primary px-4 py-2.5 text-sm font-semibold rounded-xl shadow-sm transition">
+            Verifikasi &amp; Tampilkan
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -649,7 +680,7 @@
           B
         </div>
         <h1 class="text-2xl font-bold text-[#0F172A] tracking-tight">BizTrack</h1>
-        <p class="text-sm text-[#64748B]">Aplikasi Kasir & Pencatatan Stok Usaha</p>
+        <p class="text-sm text-[#64748B]">Aplikasi Kasir &amp; Pencatatan Stok Usaha UMKM</p>
       </div>
 
       <div class="card-surface rounded-2xl overflow-hidden shadow-md">
@@ -700,20 +731,23 @@
                 class="input-surface w-full px-3.5 py-2.5 rounded-lg text-sm transition" />
             </div>
             <button type="submit" id="btn-register-submit" class="btn-primary w-full font-semibold py-2.5 rounded-lg text-sm shadow-sm transition">
-              Daftar & Buka Toko Baru
+              Daftar &amp; Buka Toko Baru
             </button>
           </form>
 
           <div class="relative flex py-1 items-center">
             <div class="flex-grow border-t border-[#CBD5E1]"></div>
-            <span class="flex-shrink mx-3 text-xs text-[#64748B]">atau tanpa akun</span>
+            <span class="flex-shrink mx-3 text-xs text-[#64748B]">atau coba langsung</span>
             <div class="flex-grow border-t border-[#CBD5E1]"></div>
           </div>
 
           <button type="button" onclick="handleGuestLogin()"
             class="w-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] font-semibold py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-2">
-            <span>Coba Tanpa Akun (Tersimpan di HP/Laptop Ini)</span>
+            <span>Masuk Mode Demo / Tanpa Akun</span>
           </button>
+          <p class="text-[11px] text-center text-[#64748B]">
+            Mode Demo dilengkapi profil contoh (<span class="font-mono font-semibold text-[#0F172A]">owner_tokomaju</span> / sandi: <span class="font-mono font-semibold text-[#1D4ED8]">MajuJaya2026</span>) untuk menguji fitur Menu Akun.
+          </p>
         </div>
       </div>
 
@@ -729,7 +763,7 @@
     <!-- Backdrop Overlay Navigasi Mobile -->
     <div id="mobile-nav-backdrop" onclick="closeMobileMenu()" class="no-print fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-30 md:hidden" aria-hidden="true"></div>
 
-    <!-- Sidebar Navigasi -->
+    <!-- Sidebar Navigasi (Bersih & Fokus Operasional, Profil & Logout dipindah ke Menu Akun) -->
     <aside class="no-print app-sidebar sticky top-0 md:static z-40 w-full md:w-64 bg-[#0F172A] border-b md:border-b-0 md:border-r border-[#1E293B] flex-shrink-0 flex flex-col justify-between">
       <div class="p-4 sm:p-5 border-b border-[#1E293B] flex items-center justify-between gap-2.5 bg-[#0F172A]">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -756,54 +790,51 @@
       </div>
 
       <div id="mobile-nav-drawer" class="flex-1 flex flex-col justify-between bg-[#0B1324] md:bg-transparent shadow-2xl md:shadow-none">
-        <div class="p-3.5 md:p-3">
-          <div class="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-[#1E293B] md:hidden">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Menu Navigasi</span>
-            <span id="mobile-active-page-badge" class="text-[11px] font-medium text-blue-300">Dashboard</span>
+        <div class="p-3.5 md:p-3 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-[#1E293B] md:hidden">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Menu Navigasi</span>
+              <span id="mobile-active-page-badge" class="text-[11px] font-medium text-blue-300">Dashboard</span>
+            </div>
+
+            <nav class="flex flex-col gap-1.5" aria-label="Navigasi Utama">
+              <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tab-active w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+                <span class="text-base leading-none">📊</span>
+                <span>Dashboard</span>
+              </button>
+              <button type="button" onclick="switchTab('cashier')" id="nav-cashier" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+                <span class="text-base leading-none">🛒</span>
+                <span>Kasir Penjualan</span>
+              </button>
+              <button type="button" onclick="switchTab('products')" id="nav-products" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+                <span class="text-base leading-none">📦</span>
+                <span>Produk</span>
+              </button>
+              <button type="button" onclick="switchTab('stock')" id="nav-stock" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+                <span class="text-base leading-none">🔄</span>
+                <span>Manajemen Stok</span>
+              </button>
+              <button type="button" onclick="switchTab('reports')" id="nav-reports" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+                <span class="text-base leading-none">📈</span>
+                <span>Laporan Penjualan</span>
+              </button>
+              <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+                <span class="text-base leading-none">⚙️</span>
+                <span>Cadangan &amp; Data</span>
+              </button>
+            </nav>
           </div>
 
-          <nav class="flex flex-col gap-1.5" aria-label="Navigasi Utama">
-            <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tab-active w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-              <span class="text-base leading-none">📊</span>
-              <span>Dashboard</span>
+          <!-- Menu Khusus Akun di bagian bawah daftar menu -->
+          <div class="pt-3 mt-3 border-t border-[#1E293B]">
+            <button type="button" onclick="switchTab('account')" id="nav-account" class="nav-btn tab-inactive w-full flex items-center justify-between gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="flex items-center gap-3 min-w-0">
+                <span class="text-base leading-none">👤</span>
+                <span class="truncate">Akun</span>
+              </span>
+              <span id="nav-account-role-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#1E293B] text-[#94A3B8] border border-[#334155]">Owner</span>
             </button>
-            <button type="button" onclick="switchTab('cashier')" id="nav-cashier" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-              <span class="text-base leading-none">🛒</span>
-              <span>Kasir Penjualan</span>
-            </button>
-            <button type="button" onclick="switchTab('products')" id="nav-products" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-              <span class="text-base leading-none">📦</span>
-              <span>Produk</span>
-            </button>
-            <button type="button" onclick="switchTab('stock')" id="nav-stock" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-              <span class="text-base leading-none">🔄</span>
-              <span>Manajemen Stok</span>
-            </button>
-            <button type="button" onclick="switchTab('reports')" id="nav-reports" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-              <span class="text-base leading-none">📈</span>
-              <span>Laporan Penjualan</span>
-            </button>
-            <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-              <span class="text-base leading-none">⚙️</span>
-              <span>Pengaturan & Cadangan</span>
-            </button>
-          </nav>
-        </div>
-
-        <div class="p-3.5 border-t border-[#1E293B] bg-[#131E36]/95 flex flex-col gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div id="user-avatar" class="w-8 h-8 rounded-full bg-[#2563EB] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-sm">
-              U
-            </div>
-            <div class="min-w-0">
-              <p id="active-user-label" class="text-xs font-semibold text-white truncate">Pengguna</p>
-              <p id="active-user-role" class="text-[11px] text-[#94A3B8]">Akun Online</p>
-            </div>
           </div>
-          <button type="button" onclick="handleLogout()"
-            class="w-full px-3 py-2 md:py-1.5 rounded-lg border border-red-400/40 bg-red-500/15 hover:bg-[#DC2626] text-xs font-semibold text-red-200 hover:text-white transition text-center">
-            Keluar Akun
-          </button>
         </div>
       </div>
     </aside>
@@ -1064,7 +1095,7 @@
             <thead>
               <tr class="border-b border-[#CBD5E1] bg-[#E2E8F0]/70 text-[#334155] text-xs uppercase">
                 <th class="py-3.5 px-4 font-semibold">ID Transaksi</th>
-                <th class="py-3.5 px-4 font-semibold">Tanggal & Waktu</th>
+                <th class="py-3.5 px-4 font-semibold">Tanggal &amp; Waktu</th>
                 <th class="py-3.5 px-4 font-semibold">Item Terjual</th>
                 <th class="py-3.5 px-4 font-semibold">Total Omzet</th>
                 <th class="py-3.5 px-4 font-semibold">Est. Laba</th>
@@ -1076,69 +1107,228 @@
         </div>
       </section>
 
-      <!-- 6. PENGATURAN & DATA -->
+      <!-- 6. CADANGAN & DATA -->
       <section id="tab-settings" class="tab-content hidden space-y-6">
         <div class="card-surface rounded-xl p-5">
-          <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A]">Pengaturan & Cadangan Data</h2>
-          <p class="text-sm text-[#64748B] mt-0.5">Ubah nama toko, perbarui data online, atau simpan file cadangan</p>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A]">Cadangan &amp; Sinkronisasi Data</h2>
+          <p class="text-sm text-[#64748B] mt-0.5">Perbarui data online atau unduh file cadangan ke perangkat Anda</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="card-surface p-6 rounded-xl space-y-4">
-            <h3 class="font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-3">Identitas Toko</h3>
-            <div>
-              <label for="setting-store-name" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Nama Toko / Usaha</label>
-              <input type="text" id="setting-store-name" class="input-surface w-full px-3.5 py-2.5 rounded-lg text-sm" />
-            </div>
-            <button type="button" onclick="saveStoreSettings()" class="btn-primary px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition">
-              Simpan Pengaturan
-            </button>
+        <div class="card-surface p-6 rounded-xl space-y-5 max-w-3xl">
+          <div>
+            <h3 class="font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-3">Penyimpanan Online &amp; File Cadangan</h3>
+            <p class="text-xs text-[#64748B] leading-relaxed mt-3">
+              Catatan produk dan penjualan Anda otomatis tersimpan secara online. Anda juga bisa menyimpan file cadangan ke HP/laptop agar sewaktu-waktu dapat dipulihkan.
+            </p>
           </div>
 
-          <div class="card-surface p-6 rounded-xl space-y-5">
-            <div>
-              <h3 class="font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-3">Penyimpanan Online & Cadangan Data</h3>
-              <p class="text-xs text-[#64748B] leading-relaxed mt-3">
-                Catatan produk dan penjualan Anda otomatis tersimpan secara online. Anda juga bisa menyimpan file cadangan ke HP/laptop agar sewaktu-waktu dapat dipulihkan.
-              </p>
-            </div>
-
-            <div class="space-y-2">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Pembaruan & Simulasi</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button type="button" onclick="manualCloudPull()" id="btn-manual-sync" class="w-full text-left bg-blue-50/80 hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2">
-                  <span>🔄 Perbarui Data dari Internet</span>
-                </button>
-                <button type="button" onclick="loadDemoData()" class="w-full text-left bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2">
-                  <span>✨ Isi Contoh Barang & Transaksi</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-2 pt-1 border-t border-[#E2E8F0]">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] pt-2">File Cadangan di Perangkat</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button type="button" onclick="exportBackupJSON()" class="w-full text-left bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-300 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2">
-                  <span>⬇️ Simpan File Cadangan</span>
-                </button>
-                <label class="w-full text-left bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] px-3.5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition flex items-center justify-between gap-2">
-                  <span>⬆️ Pulihkan dari File Cadangan</span>
-                  <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-                </label>
-              </div>
-              <p class="text-[11px] text-[#64748B]">Gunakan file cadangan berformat <b>.json</b> yang sebelumnya diunduh dari aplikasi ini.</p>
-            </div>
-
-            <div class="pt-3 border-t border-[#CBD5E1] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-              <p class="text-[11px] text-[#64748B]">Ingin mulai pencatatan dari nol?</p>
-              <button type="button" onclick="resetAllData()" class="w-full sm:w-auto bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-300 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
-                🗑️ Hapus Semua Data Toko
+          <div class="space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Pembaruan &amp; Simulasi</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="manualCloudPull()" id="btn-manual-sync" class="w-full text-left bg-blue-50/80 hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 px-3.5 py-3 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2">
+                <span>🔄 Perbarui Data dari Internet</span>
+              </button>
+              <button type="button" onclick="loadDemoData()" class="w-full text-left bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] px-3.5 py-3 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2">
+                <span>✨ Isi Contoh Barang &amp; Transaksi</span>
               </button>
             </div>
+          </div>
+
+          <div class="space-y-2 pt-1 border-t border-[#E2E8F0]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] pt-2">File Cadangan di Perangkat</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="exportBackupJSON()" class="w-full text-left bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-300 px-3.5 py-3 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2">
+                <span>⬇️ Simpan File Cadangan</span>
+              </button>
+              <label class="w-full text-left bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] border border-[#CBD5E1] px-3.5 py-3 rounded-xl text-xs font-semibold cursor-pointer transition flex items-center justify-between gap-2">
+                <span>⬆️ Pulihkan dari File Cadangan</span>
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+            <p class="text-[11px] text-[#64748B]">Gunakan file cadangan berformat <b>.json</b> yang sebelumnya diunduh dari aplikasi ini.</p>
+          </div>
+
+          <div class="pt-3 border-t border-[#CBD5E1] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <p class="text-[11px] text-[#64748B]">Ingin mulai pencatatan dari nol?</p>
+            <button type="button" onclick="resetAllData()" class="w-full sm:w-auto bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-300 px-4 py-2.5 rounded-xl text-xs font-semibold transition">
+              🗑️ Hapus Semua Data Toko
+            </button>
           </div>
         </div>
       </section>
 
+      <!-- 7. MENU KHUSUS AKUN (DEDICATED ACCOUNT TAB) -->
+      <section id="tab-account" class="tab-content hidden space-y-6">
+        <div class="card-surface rounded-xl p-5">
+          <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A]">Akun &amp; Keamanan</h2>
+          <p class="text-sm text-[#64748B] mt-0.5">Kelola profil pemilik usaha, informasi toko, keamanan sandi, dan sesi masuk</p>
+        </div>
+
+        <!-- KARTU RINGKASAN PROFIL UMKM -->
+        <div class="card-surface rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+              <div id="account-avatar-large" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white flex items-center justify-center font-bold text-2xl shadow-md flex-shrink-0">
+                U
+              </div>
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 id="account-display-name" class="text-lg font-bold text-[#0F172A] truncate">Pemilik Toko</h3>
+                  <span id="account-role-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1D4ED8] border border-blue-200">
+                    Owner / Pemilik Usaha
+                  </span>
+                </div>
+                <p id="account-username-display" class="text-xs font-mono text-[#52637A] truncate">@username</p>
+                <p id="account-store-subtitle" class="text-xs font-medium text-[#059669] truncate">🏪 Toko Anda</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-center">
+              <span id="account-connection-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-[#059669] border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-[#059669]"></span>
+                <span>Akun Terverifikasi</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- KOLOM 1: EDIT INFORMASI PROFIL & IDENTITAS USAHA -->
+          <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-4 h-fit">
+            <div class="border-b border-[#CBD5E1] pb-3">
+              <h3 class="font-bold text-[#0F172A] text-base">Profil &amp; Identitas Usaha</h3>
+              <p class="text-xs text-[#64748B] mt-0.5">Informasi ini ditampilkan pada kepala struk belanja kasir</p>
+            </div>
+
+            <div class="space-y-3.5">
+              <div>
+                <label for="account-owner-name-input" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Nama Lengkap Pemilik / Kasir</label>
+                <input type="text" id="account-owner-name-input" placeholder="Contoh: Budi Santoso"
+                  class="input-surface w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+
+              <div>
+                <label for="account-store-name-input" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Nama Toko / Usaha UMKM</label>
+                <input type="text" id="account-store-name-input" placeholder="Contoh: Toko Sembako Maju Jaya"
+                  class="input-surface w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-[#0F172A] mb-1.5">Username / ID Masuk</label>
+                  <input type="text" id="account-readonly-username" readonly
+                    class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#E2E8F0]/60 border border-[#CBD5E1] text-[#52637A] font-mono cursor-not-allowed" />
+                </div>
+                <div>
+                  <label for="account-role-select" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Peran Pengguna</label>
+                  <select id="account-role-select" class="input-surface w-full px-3.5 py-2.5 rounded-xl text-sm">
+                    <option value="Owner / Pemilik Usaha">Owner / Pemilik Usaha</option>
+                    <option value="Admin Toko">Admin Toko</option>
+                    <option value="Staf Kasir">Staf Kasir</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="button" onclick="saveAccountProfile()" class="btn-primary w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-semibold shadow-sm transition">
+                Simpan Perubahan Profil
+              </button>
+            </div>
+          </div>
+
+          <!-- KOLOM 2: KEAMANAN AKUN (LIHAT & UBAH PASSWORD) -->
+          <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-5 h-fit">
+            <div class="border-b border-[#CBD5E1] pb-3">
+              <h3 class="font-bold text-[#0F172A] text-base">Keamanan Sandi Akun</h3>
+              <p class="text-xs text-[#64748B] mt-0.5">Verifikasi password saat ini diperlukan sebelum melihat atau mengganti sandi</p>
+            </div>
+
+            <!-- BAGIAN LIHAT PASSWORD TERPROTEKSI -->
+            <div class="p-4 rounded-xl bg-[#F1F5F9] border border-[#CBD5E1] space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-[#0F172A]">Password Akun Saat Ini</span>
+                <span id="password-reveal-timer-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-[#B45309] border border-amber-300 tabular-nums">
+                  Tertutup otomatis dalam 20d
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="flex-1 bg-white border border-[#C2CFE0] rounded-xl px-3.5 py-2.5 font-mono text-sm text-[#0F172A] tracking-wider overflow-x-auto select-all" id="account-password-display">
+                  ••••••••••••
+                </div>
+
+                <button type="button" id="btn-copy-revealed-pw" onclick="copyRevealedPassword()" title="Salin password"
+                  class="hidden px-3 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#1D4ED8] border border-[#C2CFE0] text-xs font-semibold transition flex-shrink-0">
+                  Salin
+                </button>
+
+                <button type="button" id="btn-toggle-reveal-pw" onclick="handlePasswordRevealToggle()"
+                  class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#0F172A] border border-[#C2CFE0] text-xs font-semibold transition inline-flex items-center gap-1.5 flex-shrink-0 shadow-xs">
+                  <svg id="icon-eye-open" class="w-4 h-4 text-[#1D4ED8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <svg id="icon-eye-closed" class="w-4 h-4 text-[#DC2626] hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                  </svg>
+                  <span id="label-toggle-reveal-pw">Lihat Password</span>
+                </button>
+              </div>
+              <p class="text-[11px] text-[#52637A]">
+                Demi keamanan kasir, sandi hanya ditampilkan setelah Anda memasukkan password saat ini dan akan tertutup otomatis dalam 20 detik.
+              </p>
+            </div>
+
+            <!-- FORM UBAH PASSWORD -->
+            <form onsubmit="handleChangePassword(event)" class="space-y-3.5 pt-1">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#334155]">Ubah Password</h4>
+                <span id="pw-strength-label" class="text-[11px] font-semibold text-[#64748B]"></span>
+              </div>
+
+              <div>
+                <label for="change-pw-old" class="block text-xs font-semibold text-[#0F172A] mb-1">Password Lama *</label>
+                <input type="password" id="change-pw-old" autocomplete="current-password" placeholder="Masukkan password saat ini"
+                  class="input-surface w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="change-pw-new" class="block text-xs font-semibold text-[#0F172A] mb-1">Password Baru *</label>
+                  <input type="password" id="change-pw-new" autocomplete="new-password" oninput="evaluateNewPasswordStrength()" placeholder="Min. 6 karakter"
+                    class="input-surface w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label for="change-pw-confirm" class="block text-xs font-semibold text-[#0F172A] mb-1">Konfirmasi Password Baru *</label>
+                  <input type="password" id="change-pw-confirm" autocomplete="new-password" placeholder="Ulangi password baru"
+                    class="input-surface w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+
+              <button type="submit" id="btn-change-pw-submit" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
+                Perbarui Password Akun
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- ZONA KELUAR AKUN (DEDICATED LOGOUT SECTION) -->
+        <div class="card-surface rounded-2xl p-5 sm:p-6 border-red-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h3 class="font-bold text-[#0F172A] text-base">Keluar dari Sesi Akun</h3>
+            <p class="text-xs text-[#64748B] leading-relaxed">
+              Gunakan tombol ini saat pergantian shift kasir atau selesai menggunakan perangkat. Seluruh catatan toko Anda sudah tersimpan aman.
+            </p>
+          </div>
+          <button type="button" onclick="handleLogout()"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#DC2626] hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 flex-shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span>Keluar Akun (Logout)</span>
+          </button>
+        </div>
+      </section>
 
       <!-- FLOATING MOBILE POS CART BAR (HANYA MUNCUL DI HP SAAT TAB KASIR AKTIF & ADA ITEM) -->
       <div id="mobile-pos-quickbar" class="no-print md:hidden hidden fixed bottom-0 inset-x-0 z-30 bg-[#0B1324]/95 text-white border-t border-[#1E2D4A] px-4 pt-3 shadow-2xl">
@@ -1263,6 +1453,7 @@
     const WORKSPACE_TABLE = 'stockbiz_workspaces';
     const ACTIVE_SESSION_KEY = 'payvora_active_session_v2';
     const USER_DATA_PREFIX = 'payvora_workspace_data_v2_';
+    const LOCAL_PW_VAULT_PREFIX = 'payvora_pw_vault_v1_';
 
     let currentSession = null;
     let appState = getDefaultWorkspaceState();
@@ -1275,9 +1466,17 @@
     let pendingTxAttempt = null;
     let realtimeChannel = null;
 
-    function getDefaultWorkspaceState(storeLabel = 'Toko Anda') {
+    // State khusus keamanan sandi pada Menu Akun
+    let isPasswordRevealed = false;
+    let revealedPasswordPlain = '';
+    let passwordRevealCountdownTimer = null;
+    let passwordRevealSecondsLeft = 0;
+
+    function getDefaultWorkspaceState(storeLabel = 'Toko Anda', ownerLabel = '') {
       return {
         storeName: storeLabel,
+        ownerName: ownerLabel,
+        userRole: 'Owner / Pemilik Usaha',
         products: [],
         stockLogs: [],
         sales: []
@@ -1288,6 +1487,28 @@
       return `${username.toLowerCase().trim()}@payvora.local`;
     }
 
+    // Simpan sandi sesi aktif ke penyimpanan lokal perangkat agar fitur "Lihat Password"
+    // tetap dapat diverifikasi dan ditampilkan bahkan saat offline atau mode demo.
+    function saveLocalAccountPassword(storageId, plainPassword) {
+      if (!storageId || !plainPassword) return;
+      try {
+        localStorage.setItem(LOCAL_PW_VAULT_PREFIX + storageId, btoa(unescape(encodeURIComponent(plainPassword))));
+      } catch {
+        // Abaikan jika browser memblokir storage
+      }
+    }
+
+    function getLocalAccountPassword(storageId) {
+      if (!storageId) return '';
+      try {
+        const raw = localStorage.getItem(LOCAL_PW_VAULT_PREFIX + storageId);
+        if (!raw) return storageId === 'guest_isolated_workspace' ? 'MajuJaya2026' : '';
+        return decodeURIComponent(escape(atob(raw)));
+      } catch {
+        return storageId === 'guest_isolated_workspace' ? 'MajuJaya2026' : '';
+      }
+    }
+
     function updateSyncBadge(status, reasonText = '') {
       const badge = document.getElementById('sync-status-badge');
       const banner = document.getElementById('offline-sync-banner');
@@ -1295,25 +1516,25 @@
       if (!badge) return;
 
       if (currentSession && currentSession.type === 'guest') {
-        badge.textContent = 'Perangkat Ini';
-        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#64748B] border border-[#CBD5E1] flex-shrink-0';
+        badge.textContent = 'Mode Demo';
+        badge.className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#1D4ED8] border border-[#CBD5E1] flex-shrink-0';
         if (banner) banner.classList.add('hidden');
         return;
       }
 
       if (status === 'syncing') {
         badge.textContent = 'Menyimpan...';
-        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-[#F59E0B] border border-amber-200 flex-shrink-0';
+        badge.className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-[#F59E0B] border border-amber-200 flex-shrink-0';
       } else if (status === 'error') {
         badge.textContent = 'Belum Terkirim';
-        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-[#DC2626] border border-red-200 flex-shrink-0';
+        badge.className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-red-50 text-[#DC2626] border border-red-200 flex-shrink-0';
         if (banner) {
           banner.classList.remove('hidden');
           if (reasonEl && reasonText) reasonEl.textContent = reasonText;
         }
       } else {
-        badge.textContent = 'Tersimpan ✓';
-        badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-[#16A34A] border border-emerald-200 flex-shrink-0';
+        badge.textContent = 'Online ✓';
+        badge.className = 'text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16A34A] border border-emerald-200 flex-shrink-0';
         if (banner && !hasUnsyncedChanges) banner.classList.add('hidden');
       }
     }
@@ -1406,10 +1627,10 @@
         okBtn.textContent = confirmLabel;
 
         if (danger) {
-          okBtn.className = 'px-4 py-2 text-sm font-semibold text-white bg-[#DC2626] hover:bg-red-700 rounded-lg transition shadow-sm';
+          okBtn.className = 'px-4 py-2.5 text-sm font-semibold text-white bg-[#DC2626] hover:bg-red-700 rounded-lg transition shadow-sm';
           iconWrap.className = 'w-10 h-10 rounded-lg bg-red-50 border border-red-200 text-[#DC2626] flex items-center justify-center flex-shrink-0 font-bold text-lg';
         } else {
-          okBtn.className = 'px-4 py-2 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition shadow-sm';
+          okBtn.className = 'px-4 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition shadow-sm';
           iconWrap.className = 'w-10 h-10 rounded-lg bg-amber-50 border border-amber-200 text-[#F59E0B] flex items-center justify-center flex-shrink-0 font-bold text-lg';
         }
 
@@ -1527,7 +1748,7 @@
           return showAuthFeedback('Pendaftaran gagal diproses oleh server.');
         }
 
-        const initialWorkspace = getDefaultWorkspaceState(`Toko ${rawUsername}`);
+        const initialWorkspace = getDefaultWorkspaceState(`Toko ${rawUsername}`, rawUsername);
         const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('payvora_save_workspace', {
           p_username: rawUsername,
           p_workspace_data: initialWorkspace,
@@ -1541,6 +1762,8 @@
             (rpcErr?.message || rpcRes?.message || 'Silakan coba beberapa saat lagi.')
           );
         }
+
+        saveLocalAccountPassword(data.user.id, password);
 
         document.getElementById('reg-username').value = '';
         document.getElementById('reg-password').value = '';
@@ -1587,6 +1810,7 @@
         }
 
         const displayUsername = data.user.user_metadata?.username || rawUsername;
+        saveLocalAccountPassword(data.user.id, password);
         document.getElementById('login-password').value = '';
 
         await activateSession({
@@ -1605,12 +1829,16 @@
 
     async function handleGuestLogin() {
       hideAuthFeedback();
+      const guestStorageId = 'guest_isolated_workspace';
+      if (!localStorage.getItem(LOCAL_PW_VAULT_PREFIX + guestStorageId)) {
+        saveLocalAccountPassword(guestStorageId, 'MajuJaya2026');
+      }
       await activateSession({
         type: 'guest',
-        username: 'Guest',
-        storageId: 'guest_isolated_workspace'
+        username: 'owner_tokomaju',
+        storageId: guestStorageId
       });
-      showToast('Masuk tanpa akun. Data hanya tersimpan di perangkat ini.', 'info');
+      showToast('Masuk Mode Demo (Toko Maju Jaya). Sandi demo: MajuJaya2026.', 'info');
     }
 
     async function activateSession(sessionObj) {
@@ -1620,10 +1848,7 @@
       cloudVersion = null;
       hasUnsyncedChanges = false;
       pendingTxAttempt = null;
-
-      document.getElementById('active-user-label').textContent = sessionObj.username;
-      document.getElementById('active-user-role').textContent = sessionObj.type === 'guest' ? 'Mode Tanpa Akun (Perangkat Ini)' : 'Akun Online';
-      document.getElementById('user-avatar').textContent = sessionObj.username.charAt(0).toUpperCase();
+      hideRevealedPassword();
 
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-workspace').classList.remove('hidden');
@@ -1642,11 +1867,12 @@
       const confirmed = await showConfirmDialog({
         title: 'Keluar dari Sesi Aktif?',
         message: msg,
-        confirmLabel: 'Keluar',
-        danger: hasUnsyncedChanges
+        confirmLabel: 'Ya, Keluar Akun',
+        danger: true
       });
       if (!confirmed) return;
 
+      hideRevealedPassword();
       teardownRealtimeSubscription();
 
       if (currentSession && currentSession.type === 'user') {
@@ -1668,1179 +1894,113 @@
       document.getElementById('app-workspace').classList.remove('flex');
       document.getElementById('auth-screen').classList.remove('hidden');
       switchAuthMode('login');
-      showToast('Anda telah keluar dari sesi.', 'info');
+      showToast('Anda telah keluar dari akun.', 'info');
     }
 
     // =========================================================================
-    // 5. REALTIME CROSS-DEVICE SYNC & OPTIMISTIC CONCURRENCY CONTROL
+    // 4B. DEDICATED ACCOUNT MENU (PROFILE, REVEAL PASSWORD & CHANGE PASSWORD)
     // =========================================================================
-    function setupRealtimeSubscription() {
-      teardownRealtimeSubscription();
-      if (!currentSession || currentSession.type !== 'user') return;
-
-      realtimeChannel = supabaseClient
-        .channel(`payvora-ws-${currentSession.storageId}`)
-        .on(
-          'postgres_changes',
-          {
-            event: 'UPDATE',
-            schema: 'public',
-            table: WORKSPACE_TABLE,
-            filter: `user_id=eq.${currentSession.storageId}`
-          },
-          (payload) => {
-            if (!payload || !payload.new || !payload.new.workspace_data) return;
-            const incomingVersion = Number(payload.new.version);
-
-            if (cloudVersion !== null && Number.isFinite(incomingVersion) && incomingVersion <= cloudVersion) {
-              return;
-            }
-
-            if (hasUnsyncedChanges) {
-              showToast('Ada pembaruan data dari perangkat lain. Klik "Kirim Ulang Sekarang" atau "Perbarui Data dari Internet" di menu Pengaturan.', 'warning');
-              return;
-            }
-
-            const validated = validateWorkspaceSchema(payload.new.workspace_data);
-            if (validated) {
-              appState = validated;
-              cloudVersion = Number.isFinite(incomingVersion) ? incomingVersion : cloudVersion;
-              writeLocalCache(appState, cloudVersion, false);
-              reconcileCartWithLiveProducts();
-              renderAll();
-              updateSyncBadge('synced');
-              showToast('Catatan toko otomatis diperbarui dari perangkat lain.', 'info');
-            }
-          }
-        )
-        .subscribe();
-    }
-
-    function teardownRealtimeSubscription() {
-      if (realtimeChannel) {
-        supabaseClient.removeChannel(realtimeChannel).catch(() => {});
-        realtimeChannel = null;
-      }
-    }
-
-    function reconcileCartWithLiveProducts() {
-      cart = cart.reduce((acc, item) => {
-        const liveProd = appState.products.find(p => p.id === item.id);
-        if (!liveProd || liveProd.stock <= 0) return acc;
-        acc.push({
-          ...item,
-          name: liveProd.name,
-          price: liveProd.price,
-          cost: liveProd.cost,
-          qty: Math.min(item.qty, liveProd.stock)
-        });
-        return acc;
-      }, []);
-    }
-
-    function getActiveStorageKey() {
-      if (!currentSession || !currentSession.storageId) return null;
-      return USER_DATA_PREFIX + currentSession.storageId;
-    }
-
-    function writeLocalCache(workspaceData, versionNum, dirtyFlag) {
-      const key = getActiveStorageKey();
-      if (!key) return;
-      const envelope = {
-        __payvoraMeta: true,
-        version: versionNum,
-        dirty: Boolean(dirtyFlag),
-        savedAt: new Date().toISOString(),
-        data: workspaceData
-      };
-      localStorage.setItem(key, JSON.stringify(envelope));
-    }
-
-    function readLocalCache() {
-      const key = getActiveStorageKey();
-      if (!key) return null;
-      const raw = localStorage.getItem(key);
-      if (!raw) return null;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.__payvoraMeta && parsed.data) {
-          const validated = validateWorkspaceSchema(parsed.data);
-          return validated ? {
-            data: validated,
-            version: Number.isFinite(Number(parsed.version)) ? Number(parsed.version) : null,
-            dirty: Boolean(parsed.dirty)
-          } : null;
-        }
-        const legacyValidated = validateWorkspaceSchema(parsed);
-        return legacyValidated ? { data: legacyValidated, version: null, dirty: false } : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function validateWorkspaceSchema(data) {
-      if (!data || typeof data !== 'object') return null;
-      const storeName = typeof data.storeName === 'string' && data.storeName.trim()
-        ? data.storeName.trim().slice(0, 80)
-        : 'Toko Anda';
-
-      const products = Array.isArray(data.products) ? data.products.map((p, idx) => ({
-        id: String(p.id || `imp_${Date.now()}_${idx}`),
-        sku: String(p.sku || `SKU-${idx + 1}`).trim(),
-        name: String(p.name || 'Produk Tanpa Nama').trim(),
-        category: String(p.category || 'Umum').trim(),
-        cost: Math.max(0, Number(p.cost) || 0),
-        price: Math.max(0, Number(p.price) || 0),
-        stock: Math.max(0, Math.floor(Number(p.stock) || 0)),
-        minStock: Math.max(0, Math.floor(Number(p.minStock) || 0))
-      })) : [];
-
-      const stockLogs = Array.isArray(data.stockLogs) ? data.stockLogs.map((l, idx) => ({
-        id: String(l.id || `log_${Date.now()}_${idx}`),
-        date: String(l.date || new Date().toLocaleString('id-ID')),
-        productName: String(l.productName || '-'),
-        type: l.type === 'OUT' ? 'OUT' : 'IN',
-        qty: Math.max(0, Math.floor(Number(l.qty) || 0)),
-        note: String(l.note || '-')
-      })) : [];
-
-      const sales = Array.isArray(data.sales) ? data.sales.map((s, idx) => ({
-        id: String(s.id || `TRX-${idx + 1}`),
-        date: String(s.date || new Date().toLocaleString('id-ID')),
-        isoDate: typeof s.isoDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.isoDate)
-          ? s.isoDate
-          : getLocalDateISO(),
-        items: Array.isArray(s.items) ? s.items.map(it => ({
-          id: String(it.id || ''),
-          name: String(it.name || 'Item'),
-          qty: Math.max(1, Math.floor(Number(it.qty) || 1)),
-          price: Math.max(0, Number(it.price) || 0),
-          cost: Math.max(0, Number(it.cost) || 0)
-        })) : [],
-        total: Math.max(0, Number(s.total) || 0),
-        cashReceived: Number.isFinite(Number(s.cashReceived)) ? Number(s.cashReceived) : undefined,
-        change: Number.isFinite(Number(s.change)) ? Number(s.change) : undefined,
-        profit: Number.isFinite(Number(s.profit)) ? Number(s.profit) : 0
-      })) : [];
-
-      return { storeName, products, stockLogs, sales };
-    }
-
-    async function loadState({ showErrorToast = false, forceDiscardDirty = false } = {}) {
-      if (!currentSession) return false;
-
-      const defaultLabel = currentSession.type === 'guest'
-        ? 'Toko Guest'
-        : `Toko ${currentSession.username}`;
-
-      const cached = readLocalCache();
-      if (cached) {
-        appState = cached.data;
-        cloudVersion = cached.version;
-        hasUnsyncedChanges = forceDiscardDirty ? false : cached.dirty;
-      } else {
-        appState = getDefaultWorkspaceState(defaultLabel);
-        cloudVersion = null;
-        hasUnsyncedChanges = false;
-      }
-      renderAll();
-
-      if (currentSession.type !== 'user') {
-        updateSyncBadge('local');
-        return true;
-      }
-
-      if (!navigator.onLine) {
-        updateSyncBadge('error', 'Tidak ada koneksi internet. Menampilkan catatan terakhir di perangkat ini.');
-        if (showErrorToast) showToast('Sedang offline. Menampilkan catatan yang tersimpan di perangkat ini.', 'warning');
-        return false;
-      }
-
-      updateSyncBadge('syncing');
-      try {
-        const { data, error } = await supabaseClient
-          .from(WORKSPACE_TABLE)
-          .select('workspace_data, version')
-          .eq('user_id', currentSession.storageId)
-          .maybeSingle();
-
-        if (error) throw error;
-
-        if (data && data.workspace_data) {
-          const serverVersion = Number(data.version) || 1;
-          const validatedCloud = validateWorkspaceSchema(data.workspace_data);
-
-          if (validatedCloud) {
-            if (hasUnsyncedChanges && !forceDiscardDirty) {
-              updateSyncBadge('error', 'Ada catatan baru yang belum terkirim ke internet. Klik "Kirim Ulang Sekarang".');
-              return false;
-            }
-
-            appState = validatedCloud;
-            cloudVersion = serverVersion;
-            hasUnsyncedChanges = false;
-            writeLocalCache(appState, cloudVersion, false);
-            reconcileCartWithLiveProducts();
-            renderAll();
-          }
-        } else {
-          const { data: initRes, error: initErr } = await supabaseClient.rpc('payvora_save_workspace', {
-            p_username: currentSession.username,
-            p_workspace_data: appState,
-            p_expected_version: null
-          });
-          if (initErr || !initRes || !initRes.ok) {
-            throw new Error(initErr?.message || initRes?.message || 'Gagal inisialisasi workspace cloud.');
-          }
-          cloudVersion = Number(initRes.version) || 1;
-          hasUnsyncedChanges = false;
-          writeLocalCache(appState, cloudVersion, false);
-        }
-
-        updateSyncBadge('synced');
-        return true;
-      } catch (err) {
-        console.error('Cloud load error:', err);
-        updateSyncBadge('error', 'Gagal mengambil data terbaru dari internet. Catatan di perangkat ini tetap aman.');
-        if (showErrorToast) {
-          showToast('Gagal mengambil data dari internet. Periksa koneksi jaringan Anda.', 'warning');
-        }
-        return false;
-      }
-    }
-
-    async function saveState({ forceOverwrite = false } = {}) {
-      if (!currentSession) return false;
-
-      const isCloudUser = currentSession.type === 'user';
-      if (isCloudUser) hasUnsyncedChanges = true;
-      writeLocalCache(appState, cloudVersion, isCloudUser);
-      renderAll();
-
-      if (!isCloudUser) {
-        updateSyncBadge('local');
-        return true;
-      }
-
-      if (!navigator.onLine) {
-        updateSyncBadge('error', 'Internet terputus. Catatan disimpan di perangkat ini dan akan terkirim saat online.');
-        showToast('Internet terputus: Catatan disimpan sementara di perangkat ini.', 'warning');
-        return false;
-      }
-
-      if (isSyncing) return false;
-      isSyncing = true;
-      updateSyncBadge('syncing');
-
-      try {
-        const expectedVer = forceOverwrite ? null : cloudVersion;
-        const { data: rpcRes, error } = await supabaseClient.rpc('payvora_save_workspace', {
-          p_username: currentSession.username,
-          p_workspace_data: appState,
-          p_expected_version: expectedVer
-        });
-
-        if (error) throw error;
-
-        if (!rpcRes || !rpcRes.ok) {
-          if (rpcRes && rpcRes.code === 'VERSION_CONFLICT') {
-            isSyncing = false;
-            updateSyncBadge('error', 'Ada perubahan data dari perangkat lain yang lebih baru.');
-            const overwrite = await showConfirmDialog({
-              title: 'Konflik Perubahan Lintas Perangkat',
-              message: 'Catatan toko baru saja diubah dari perangkat lain. Pilih "Gunakan Data Perangkat Ini" untuk menimpa, atau "Batal" lalu perbarui data dari internet.',
-              confirmLabel: 'Gunakan Data Perangkat Ini',
-              danger: true
-            });
-            if (overwrite) {
-              return await saveState({ forceOverwrite: true });
-            }
-            return false;
-          }
-          throw new Error(rpcRes?.message || 'Server menolak penyimpanan workspace.');
-        }
-
-        cloudVersion = Number(rpcRes.version) || (cloudVersion ? cloudVersion + 1 : 1);
-        hasUnsyncedChanges = false;
-        writeLocalCache(appState, cloudVersion, false);
-        updateSyncBadge('synced');
-        return true;
-      } catch (err) {
-        console.error('Cloud save error:', err);
-        hasUnsyncedChanges = true;
-        writeLocalCache(appState, cloudVersion, true);
-        updateSyncBadge('error', 'Gagal mengirim data ke internet. Catatan di perangkat ini tetap aman.');
-        showToast('Gagal menyimpan ke internet (tersimpan sementara di perangkat ini).', 'warning');
-        return false;
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    async function retryCloudSync() {
-      if (!currentSession || currentSession.type !== 'user') return;
-      const btn = document.getElementById('btn-retry-sync');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Mengirim...';
-      }
-      const ok = hasUnsyncedChanges
-        ? await saveState()
-        : await loadState({ showErrorToast: true });
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Kirim Ulang Sekarang';
-      }
-      if (ok) {
-        showToast('Data berhasil dikirim dan tersimpan online.', 'success');
-      }
-    }
-
-    async function manualCloudPull() {
-      if (!currentSession || currentSession.type !== 'user') {
-        return showToast('Mode tanpa akun hanya menyimpan data di perangkat ini.', 'info');
-      }
-
-      if (hasUnsyncedChanges) {
-        const discard = await showConfirmDialog({
-          title: 'Ganti dengan Data Terbaru dari Internet?',
-          message: 'Perangkat ini memiliki catatan baru yang belum terkirim. Memperbarui data dari internet akan mengganti catatan yang belum terkirim tersebut.',
-          confirmLabel: 'Ya, Perbarui Data',
-          danger: true
-        });
-        if (!discard) return;
-      }
-
-      const btn = document.getElementById('btn-manual-sync');
-      btn.disabled = true;
-      btn.textContent = 'Memperbarui...';
-
-      const ok = await loadState({ showErrorToast: false, forceDiscardDirty: true });
-
-      btn.disabled = false;
-      btn.textContent = '🔄 Perbarui Data dari Internet';
-
-      if (ok) {
-        showToast('Data toko berhasil diperbarui ke versi terbaru.', 'success');
-      } else {
-        showToast('Gagal memperbarui data. Periksa koneksi internet Anda.', 'error');
-      }
-    }
-
-    window.addEventListener('online', () => {
-      if (currentSession && currentSession.type === 'user') {
-        if (hasUnsyncedChanges) {
-          saveState().then(ok => {
-            if (ok) showToast('Internet terhubung kembali. Catatan terbaru sudah tersimpan online.', 'success');
-          });
-        } else {
-          loadState({ showErrorToast: false });
-        }
-      }
-    });
-
-    window.addEventListener('offline', () => {
-      if (currentSession && currentSession.type === 'user') {
-        updateSyncBadge('error', 'Internet terputus. Perubahan disimpan sementara di perangkat ini.');
-        showToast('Koneksi internet terputus. Aplikasi tetap bisa digunakan.', 'warning');
-      }
-    });
-
-    const TAB_LABELS = {
-      dashboard: 'Dashboard',
-      cashier: 'Kasir Penjualan',
-      products: 'Produk',
-      stock: 'Manajemen Stok',
-      reports: 'Laporan Penjualan',
-      settings: 'Pengaturan & Cadangan'
-    };
-
-    function openMobileMenu() {
-      const drawer = document.getElementById('mobile-nav-drawer');
-      const backdrop = document.getElementById('mobile-nav-backdrop');
-      const toggleBtn = document.getElementById('mobile-menu-toggle');
-      const openIcon = document.getElementById('hamburger-icon-open');
-      const closeIcon = document.getElementById('hamburger-icon-close');
-      if (!drawer) return;
-
-      drawer.classList.add('mobile-menu-open');
-      if (backdrop) backdrop.classList.add('mobile-backdrop-open');
-      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
-      if (openIcon) openIcon.classList.add('hidden');
-      if (closeIcon) closeIcon.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeMobileMenu() {
-      const drawer = document.getElementById('mobile-nav-drawer');
-      const backdrop = document.getElementById('mobile-nav-backdrop');
-      const toggleBtn = document.getElementById('mobile-menu-toggle');
-      const openIcon = document.getElementById('hamburger-icon-open');
-      const closeIcon = document.getElementById('hamburger-icon-close');
-      if (!drawer) return;
-
-      drawer.classList.remove('mobile-menu-open');
-      if (backdrop) backdrop.classList.remove('mobile-backdrop-open');
-      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
-      if (openIcon) openIcon.classList.remove('hidden');
-      if (closeIcon) closeIcon.classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-
-    function scrollToMobileCart() {
-      const cartPanel = document.getElementById('pos-cart-panel');
-      if (!cartPanel) return;
-      cartPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(() => {
-        const cashInput = document.getElementById('pos-cash-received');
-        if (cashInput && window.innerWidth >= 768) cashInput.focus();
-      }, 350);
-    }
-
-    function updateMobilePosQuickbar() {
-      const bar = document.getElementById('mobile-pos-quickbar');
-      const cashierTab = document.getElementById('tab-cashier');
-      if (!bar || !cashierTab) return;
-
-      const isCashierVisible = !cashierTab.classList.contains('hidden');
-      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-
-      if (isCashierVisible && totalItems > 0) {
-        const countEl = document.getElementById('mobile-quickbar-count');
-        const totalEl = document.getElementById('mobile-quickbar-total');
-        if (countEl) countEl.textContent = `${totalItems} item di keranjang`;
-        if (totalEl) totalEl.textContent = formatRp(getCartTotal());
-        bar.classList.remove('hidden');
-      } else {
-        bar.classList.add('hidden');
-      }
-    }
-
-    function toggleMobileMenu() {
-      const drawer = document.getElementById('mobile-nav-drawer');
-      if (!drawer) return;
-      if (drawer.classList.contains('mobile-menu-open')) {
-        closeMobileMenu();
-      } else {
-        openMobileMenu();
-      }
-    }
-
-    window.addEventListener('resize', () => {
-      if (window.innerWidth >= 768) {
-        closeMobileMenu();
-      }
-    });
-
-    function animateNumericElement(el, targetVal, isCurrency = true, duration = 480) {
-      if (!el) return;
-      const startVal = Number(el.dataset.animVal || 0);
-      if (startVal === targetVal && el.dataset.animInit === '1') {
-        el.textContent = isCurrency ? formatRp(targetVal) : String(targetVal);
-        return;
-      }
-      el.dataset.animInit = '1';
-      el.dataset.animVal = String(targetVal);
-      const startTime = performance.now();
-
-      function step(now) {
-        const progress = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const current = Math.round(startVal + (targetVal - startVal) * eased);
-        el.textContent = isCurrency ? formatRp(current) : String(current);
-        if (progress < 1) {
-          requestAnimationFrame(step);
-        } else {
-          el.textContent = isCurrency ? formatRp(targetVal) : String(targetVal);
-        }
-      }
-      requestAnimationFrame(step);
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-content').forEach(el => {
-        el.classList.add('hidden');
-        el.classList.remove('tab-animating');
-      });
-      const target = document.getElementById('tab-' + tabName);
-      if (target) {
-        target.classList.remove('hidden');
-        void target.offsetWidth;
-        target.classList.add('tab-animating');
-      }
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('tab-active');
-        btn.classList.add('tab-inactive');
-      });
-      const activeNav = document.getElementById('nav-' + tabName);
-      if (activeNav) {
-        activeNav.classList.remove('tab-inactive');
-        activeNav.classList.add('tab-active');
-      }
-
-      const mobileBadge = document.getElementById('mobile-active-page-badge');
-      if (mobileBadge && TAB_LABELS[tabName]) {
-        mobileBadge.textContent = TAB_LABELS[tabName];
-      }
-
-      closeMobileMenu();
-      renderAll();
-      updateMobilePosQuickbar();
-    }
-
-    // =========================================================================
-    // 6. DEMO DATA & RESET (SCOPED TO ACTIVE USER)
-    // =========================================================================
-    async function loadDemoData() {
+    function renderAccountTab() {
       if (!currentSession) return;
-      if (appState.products.length > 0 || appState.sales.length > 0) {
-        const ok = await showConfirmDialog({
-          title: 'Timpa Data Saat Ini?',
-          message: 'Toko ini sudah memiliki data barang/transaksi. Mengisi contoh barang akan menggantikan data yang ada sekarang.',
-          confirmLabel: 'Ya, Isi Contoh Barang',
-          danger: true
-        });
-        if (!ok) return;
+
+      const ownerName = appState.ownerName || (currentSession.type === 'guest' ? 'Budi Santoso' : currentSession.username);
+      const roleName = appState.userRole || 'Owner / Pemilik Usaha';
+      const shortRole = roleName.split('/')[0].trim();
+
+      const avatarEl = document.getElementById('account-avatar-large');
+      if (avatarEl) avatarEl.textContent = ownerName.charAt(0).toUpperCase();
+
+      const dispNameEl = document.getElementById('account-display-name');
+      if (dispNameEl) dispNameEl.textContent = ownerName;
+
+      const roleBadgeEl = document.getElementById('account-role-badge');
+      if (roleBadgeEl) roleBadgeEl.textContent = roleName;
+
+      const navPillEl = document.getElementById('nav-account-role-pill');
+      if (navPillEl) navPillEl.textContent = shortRole;
+
+      const userDispEl = document.getElementById('account-username-display');
+      if (userDispEl) {
+        userDispEl.textContent = currentSession.type === 'guest'
+          ? `@${currentSession.username} • Mode Demo Lokal`
+          : `@${currentSession.username} (${usernameToInternalEmail(currentSession.username)})`;
       }
 
-      const now = new Date();
-      const localISO = getLocalDateISO(now);
-      const formattedNow = now.toLocaleString('id-ID');
+      const storeSubEl = document.getElementById('account-store-subtitle');
+      if (storeSubEl) storeSubEl.textContent = `🏪 ${appState.storeName}`;
 
-      appState = {
-        storeName: currentSession.type === 'guest' ? 'Toko Berkah (Guest)' : `Toko ${currentSession.username}`,
-        products: [
-          { id: 'demo_1', sku: 'PRD-001', name: 'Indomie Goreng', category: 'Makanan', cost: 2700, price: 3500, stock: 48, minStock: 15 },
-          { id: 'demo_2', sku: 'PRD-002', name: 'Aqua Botol 600ml', category: 'Minuman', cost: 2500, price: 4000, stock: 30, minStock: 10 },
-          { id: 'demo_3', sku: 'PRD-003', name: 'Kopi Sachet Mix', category: 'Minuman', cost: 1200, price: 2000, stock: 60, minStock: 20 },
-          { id: 'demo_4', sku: 'PRD-004', name: 'Gula Pasir 1kg', category: 'Sembako', cost: 15500, price: 18000, stock: 12, minStock: 10 },
-          { id: 'demo_5', sku: 'PRD-005', name: 'Minyak Goreng 1L', category: 'Sembako', cost: 16000, price: 19000, stock: 6, minStock: 10 }
-        ],
-        stockLogs: [
-          { id: 'L1', date: formattedNow, productName: 'Indomie Goreng', type: 'IN', qty: 48, note: 'Stok awal data contoh' },
-          { id: 'L2', date: formattedNow, productName: 'Aqua Botol 600ml', type: 'IN', qty: 30, note: 'Stok awal data contoh' },
-          { id: 'L3', date: formattedNow, productName: 'Minyak Goreng 1L', type: 'IN', qty: 6, note: 'Stok awal data contoh' }
-        ],
-        sales: [
-          {
-            id: generateUniqueTxId(),
-            date: formattedNow,
-            isoDate: localISO,
-            items: [{ id: 'demo_1', name: 'Indomie Goreng', qty: 5, price: 3500, cost: 2700 }],
-            total: 17500,
-            cashReceived: 20000,
-            change: 2500,
-            profit: 4000
-          }
-        ]
-      };
-      cart = [];
-      const saved = await saveState();
-      if (saved) showToast('Contoh barang & transaksi berhasil diisi.', 'success');
-    }
-
-    async function resetAllData() {
-      if (!currentSession) return;
-      const ok = await showConfirmDialog({
-        title: 'Hapus Semua Data Toko?',
-        message: `Seluruh daftar barang, riwayat stok, dan laporan penjualan milik "${currentSession.username}" akan dihapus permanen dan tidak bisa dikembalikan.`, 
-        confirmLabel: 'Hapus Semua Data',
-        danger: true
-      });
-      if (!ok) return;
-
-      const defaultLabel = currentSession.type === 'guest' ? 'Toko Guest' : `Toko ${currentSession.username}`;
-      appState = getDefaultWorkspaceState(defaultLabel);
-      cart = [];
-      const saved = await saveState();
-      if (saved) showToast('Seluruh data toko berhasil dikosongkan.', 'info');
-    }
-
-    // =========================================================================
-    // 7. PRODUCT CRUD & VALIDATION
-    // =========================================================================
-    function generateNextSKU() {
-      let num = appState.products.length + 1;
-      let candidate = 'PRD-' + String(num).padStart(3, '0');
-      const existingSkus = new Set(appState.products.map(p => p.sku.toLowerCase()));
-      while (existingSkus.has(candidate.toLowerCase())) {
-        num++;
-        candidate = 'PRD-' + String(num).padStart(3, '0');
-      }
-      return candidate;
-    }
-
-    function openProductModal(id = null) {
-      const modal = document.getElementById('product-modal');
-      const modalCard = modal.firstElementChild;
-      const editNote = document.getElementById('prod-stock-edit-note');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex', 'modal-backdrop-enter');
-      if (modalCard) {
-        modalCard.classList.remove('modal-card-exit');
-        modalCard.classList.add('modal-card-enter');
-      }
-
-      if (id) {
-        const p = appState.products.find(item => item.id === id);
-        if (!p) return closeProductModal();
-        document.getElementById('modal-title').textContent = 'Edit Produk';
-        document.getElementById('prod-id').value = p.id;
-        document.getElementById('prod-sku').value = p.sku;
-        document.getElementById('prod-category').value = p.category;
-        document.getElementById('prod-name').value = p.name;
-        document.getElementById('prod-cost').value = p.cost;
-        document.getElementById('prod-price').value = p.price;
-        document.getElementById('prod-stock').value = p.stock;
-        document.getElementById('prod-min').value = p.minStock;
-        editNote.classList.remove('hidden');
-      } else {
-        document.getElementById('modal-title').textContent = 'Tambah Produk Baru';
-        document.getElementById('prod-id').value = '';
-        document.getElementById('prod-sku').value = generateNextSKU();
-        document.getElementById('prod-category').value = 'Umum';
-        document.getElementById('prod-name').value = '';
-        document.getElementById('prod-cost').value = 0;
-        document.getElementById('prod-price').value = 0;
-        document.getElementById('prod-stock').value = 0;
-        document.getElementById('prod-min').value = 5;
-        editNote.classList.add('hidden');
-      }
-    }
-
-    function closeProductModal() {
-      const modal = document.getElementById('product-modal');
-      const modalCard = modal.firstElementChild;
-      if (modalCard) {
-        modalCard.classList.remove('modal-card-enter');
-        modalCard.classList.add('modal-card-exit');
-      }
-      setTimeout(() => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex', 'modal-backdrop-enter');
-        if (modalCard) modalCard.classList.remove('modal-card-exit');
-      }, 180);
-    }
-
-    function handleModalBackdropClick(event) {
-      if (event.target.id === 'product-modal') {
-        closeProductModal();
-      }
-    }
-
-    async function saveProduct() {
-      const id = document.getElementById('prod-id').value;
-      const sku = document.getElementById('prod-sku').value.trim();
-      const category = document.getElementById('prod-category').value.trim() || 'Umum';
-      const name = document.getElementById('prod-name').value.trim();
-
-      const cost = Number(document.getElementById('prod-cost').value);
-      const price = Number(document.getElementById('prod-price').value);
-      const stock = Number(document.getElementById('prod-stock').value);
-      const minStock = Number(document.getElementById('prod-min').value);
-
-      if (!sku) return showToast('Kode barang wajib diisi.', 'error');
-      if (!name) return showToast('Nama produk wajib diisi.', 'error');
-
-      const duplicateSku = appState.products.some(
-        p => p.sku.toLowerCase() === sku.toLowerCase() && p.id !== id
-      );
-      if (duplicateSku) {
-        return showToast(`Kode barang "${sku}" sudah dipakai oleh produk lain.`, 'error');
-      }
-
-      if (!Number.isFinite(cost) || cost < 0) {
-        return showToast('Harga modal harus berupa angka 0 atau lebih.', 'error');
-      }
-      if (!Number.isFinite(price) || price <= 0) {
-        return showToast('Harga jual harus lebih besar dari Rp 0.', 'error');
-      }
-      if (price < cost) {
-        const allowLoss = await showConfirmDialog({
-          title: 'Harga Jual Lebih Rendah dari Modal',
-          message: `Harga jual (${formatRp(price)}) lebih kecil daripada harga modal (${formatRp(cost)}). Apakah Anda yakin ingin menyimpan produk dengan kondisi rugi?`,
-          confirmLabel: 'Ya, Tetap Simpan',
-          danger: true
-        });
-        if (!allowLoss) return;
-      }
-      if (!Number.isInteger(stock) || stock < 0) {
-        return showToast('Jumlah stok harus berupa bilangan bulat 0 atau lebih.', 'error');
-      }
-      if (!Number.isInteger(minStock) || minStock < 0) {
-        return showToast('Batas stok minimum harus berupa bilangan bulat 0 atau lebih.', 'error');
-      }
-
-      const nowStr = new Date().toLocaleString('id-ID');
-      let successMsg = '';
-
-      if (id) {
-        const idx = appState.products.findIndex(p => p.id === id);
-        if (idx !== -1) {
-          const oldProd = appState.products[idx];
-          const stockDiff = stock - oldProd.stock;
-
-          appState.products[idx] = { id, sku, category, name, cost, price, stock, minStock };
-
-          if (stockDiff !== 0) {
-            appState.stockLogs.unshift({
-              id: 'log_' + Date.now(),
-              date: nowStr,
-              productName: name,
-              type: stockDiff > 0 ? 'IN' : 'OUT',
-              qty: Math.abs(stockDiff),
-              note: `Koreksi stok via Edit Produk (${oldProd.stock} → ${stock})`
-            });
-          }
-
-          const cartItem = cart.find(c => c.id === id);
-          if (cartItem) {
-            cartItem.name = name;
-            cartItem.price = price;
-            cartItem.cost = cost;
-            if (stock <= 0) {
-              cart = cart.filter(c => c.id !== id);
-            } else if (cartItem.qty > stock) {
-              cartItem.qty = stock;
-            }
-          }
-
-          successMsg = `Produk "${name}" berhasil diperbarui.`;
-        }
-      } else {
-        appState.products.push({
-          id: 'prd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          sku,
-          category,
-          name,
-          cost,
-          price,
-          stock,
-          minStock
-        });
-        if (stock > 0) {
-          appState.stockLogs.unshift({
-            id: 'log_' + Date.now(),
-            date: nowStr,
-            productName: name,
-            type: 'IN',
-            qty: stock,
-            note: 'Stok awal produk baru'
-          });
-        }
-        successMsg = `Produk "${name}" berhasil ditambahkan.`;
-      }
-
-      closeProductModal();
-      const saved = await saveState();
-      if (saved && successMsg) showToast(successMsg, 'success');
-    }
-
-    async function deleteProduct(id) {
-      const prod = appState.products.find(p => p.id === id);
-      if (!prod) return;
-
-      const ok = await showConfirmDialog({
-        title: 'Hapus Produk?',
-        message: `Produk "${prod.name}" (${prod.sku}) akan dihapus dari katalog. Riwayat transaksi lama tetap tersimpan.`,
-        confirmLabel: 'Hapus Produk',
-        danger: true
-      });
-      if (!ok) return;
-
-      appState.products = appState.products.filter(p => p.id !== id);
-      cart = cart.filter(c => c.id !== id);
-      const saved = await saveState();
-      if (saved) showToast(`Produk "${prod.name}" dihapus.`, 'info');
-    }
-
-    // =========================================================================
-    // 8. STOCK MUTATIONS & CONSISTENT LOGGING
-    // =========================================================================
-    async function submitStockAdjustment() {
-      const prodId = document.getElementById('stock-product-select').value;
-      const type = document.getElementById('stock-type-select').value;
-      const qty = Number(document.getElementById('stock-qty-input').value);
-      const note = document.getElementById('stock-note-input').value.trim()
-        || (type === 'IN' ? 'Penambahan stok manual' : 'Pengurangan stok manual');
-
-      const prod = appState.products.find(p => p.id === prodId);
-      if (!prod) return showToast('Pilih produk terlebih dahulu.', 'error');
-      if (!Number.isInteger(qty) || qty <= 0) {
-        return showToast('Jumlah mutasi harus berupa bilangan bulat lebih dari 0.', 'error');
-      }
-      if (type === 'OUT' && prod.stock < qty) {
-        return showToast(`Stok "${prod.name}" hanya tersisa ${prod.stock}, tidak cukup untuk dikurangi ${qty}.`, 'error');
-      }
-
-      prod.stock = type === 'IN' ? prod.stock + qty : prod.stock - qty;
-      appState.stockLogs.unshift({
-        id: 'log_' + Date.now(),
-        date: new Date().toLocaleString('id-ID'),
-        productName: prod.name,
-        type,
-        qty,
-        note
-      });
-
-      const cartItem = cart.find(c => c.id === prod.id);
-      if (cartItem) {
-        if (prod.stock <= 0) {
-          cart = cart.filter(c => c.id !== prod.id);
-        } else if (cartItem.qty > prod.stock) {
-          cartItem.qty = prod.stock;
-        }
-      }
-
-      document.getElementById('stock-qty-input').value = 1;
-      document.getElementById('stock-note-input').value = '';
-      const saved = await saveState();
-      if (saved) showToast(`Stok "${prod.name}" berhasil diperbarui (${type === 'IN' ? '+' : '-'}${qty}).`, 'success');
-    }
-
-    // =========================================================================
-    // 9. CASHIER POS & STOCK FEEDBACK INTERACTIONS
-    // =========================================================================
-    let lastCartAction = null; // { id: string, type: 'add' | 'remove' }
-    let activeCardFeedback = null; // { id: string, type: 'picked' | 'returned' }
-    let flashResetTimer = null;
-
-    function triggerProductCardFeedback(prodId, deltaAmount) {
-      if (!prodId || !deltaAmount) return;
-      const isPicked = deltaAmount < 0; // barang diambil ke keranjang => stok berkurang (-1)
-      activeCardFeedback = {
-        id: prodId,
-        type: isPicked ? 'picked' : 'returned'
-      };
-
-      const cardEl = document.querySelector(`#pos-product-grid [data-prod-id="${CSS.escape(prodId)}"]`);
-      if (!cardEl) return;
-
-      cardEl.classList.remove('just-picked', 'just-returned');
-      void cardEl.offsetWidth;
-      cardEl.classList.add(isPicked ? 'just-picked' : 'just-returned');
-
-      const tag = document.createElement('span');
-      tag.className = `stock-delta-tag ${isPicked ? 'is-minus' : 'is-plus'}`;
-      tag.textContent = isPicked ? `${deltaAmount}` : `+${deltaAmount}`;
-      cardEl.appendChild(tag);
-      setTimeout(() => {
-        if (tag.parentNode) tag.remove();
-      }, 560);
-
-      clearTimeout(flashResetTimer);
-      flashResetTimer = setTimeout(() => {
-        const latestCard = document.querySelector(`#pos-product-grid [data-prod-id="${CSS.escape(prodId)}"]`);
-        if (latestCard) {
-          latestCard.classList.remove('just-picked', 'just-returned');
-        }
-        activeCardFeedback = null;
-      }, 280);
-    }
-
-    function addToCart(prodId) {
-      const prod = appState.products.find(p => p.id === prodId);
-      if (!prod) return;
-      if (prod.stock <= 0) {
-        return showToast(`Stok "${prod.name}" sedang habis.`, 'warning');
-      }
-      const existing = cart.find(c => c.id === prodId);
-      if (existing) {
-        if (existing.qty >= prod.stock) {
-          return showToast(`Maksimal stok tersedia untuk "${prod.name}" adalah ${prod.stock}.`, 'warning');
-        }
-        existing.qty += 1;
-      } else {
-        cart.push({ id: prod.id, name: prod.name, price: prod.price, cost: prod.cost, qty: 1 });
-      }
-      lastCartAction = { id: prodId, type: 'add' };
-      pendingTxAttempt = null;
-
-      renderPOS();
-      triggerProductCardFeedback(prodId, -1);
-    }
-
-    function updateCartQty(prodId, delta) {
-      const idx = cart.findIndex(c => c.id === prodId);
-      if (idx === -1) return;
-      const prod = appState.products.find(p => p.id === prodId);
-      const newQty = cart[idx].qty + delta;
-      let stockChangedBy = 0;
-
-      if (newQty <= 0) {
-        stockChangedBy = cart[idx].qty; // stok kembali ke rak (+1)
-        cart.splice(idx, 1);
-      } else if (prod && newQty <= prod.stock) {
-        cart[idx].qty = newQty;
-        stockChangedBy = -delta; // delta +1 => stok -1; delta -1 => stok +1
-        lastCartAction = { id: prodId, type: delta > 0 ? 'add' : 'remove' };
-      } else {
-        showToast('Jumlah melebihi stok yang tersedia.', 'warning');
-      }
-
-      pendingTxAttempt = null;
-      renderPOS();
-      if (stockChangedBy !== 0) {
-        triggerProductCardFeedback(prodId, stockChangedBy);
-      }
-    }
-
-    function clearCart() {
-      if (cart.length === 0) return;
-      const returnedItems = cart.map(c => ({ id: c.id, qty: c.qty }));
-      cart = [];
-      pendingTxAttempt = null;
-      lastCartAction = null;
-      document.getElementById('pos-cash-received').value = '';
-      renderPOS();
-      returnedItems.forEach(item => triggerProductCardFeedback(item.id, item.qty));
-    }
-
-    function getCartTotal() {
-      return cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-    }
-
-    function setExactCash() {
-      const total = getCartTotal();
-      if (total <= 0) return;
-      document.getElementById('pos-cash-received').value = total;
-      updateChange();
-    }
-
-    function addQuickCash(amount) {
-      const input = document.getElementById('pos-cash-received');
-      const current = Number(input.value) || 0;
-      input.value = current + amount;
-      updateChange();
-    }
-
-    function updateChange() {
-      const total = getCartTotal();
-      const rawInput = document.getElementById('pos-cash-received').value;
-      const cash = Number(rawInput);
-      const hintEl = document.getElementById('pos-payment-hint');
-      const changeEl = document.getElementById('pos-change');
-
-      if (total === 0) {
-        changeEl.textContent = 'Rp 0';
-        hintEl.classList.add('hidden');
-        return;
-      }
-
-      if (rawInput === '' || !Number.isFinite(cash) || cash < total) {
-        const kurang = Math.max(0, total - (Number.isFinite(cash) && cash > 0 ? cash : 0));
-        changeEl.textContent = 'Rp 0';
-        if (rawInput !== '') {
-          hintEl.textContent = `Uang pembayaran kurang ${formatRp(kurang)}.`;
-          hintEl.classList.remove('hidden');
+      const connPillEl = document.getElementById('account-connection-pill');
+      if (connPillEl) {
+        if (currentSession.type === 'guest') {
+          connPillEl.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-[#1D4ED8] border border-blue-200';
+          connPillEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#2563EB]"></span><span>Akun Demo Lokal</span>';
         } else {
-          hintEl.classList.add('hidden');
+          connPillEl.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-[#059669] border border-emerald-200';
+          connPillEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#059669]"></span><span>Sinkronisasi Cloud Aktif</span>';
         }
-      } else {
-        hintEl.classList.add('hidden');
-        changeEl.textContent = formatRp(cash - total);
+      }
+
+      const ownerInput = document.getElementById('account-owner-name-input');
+      const storeInput = document.getElementById('account-store-name-input');
+      const roUserInput = document.getElementById('account-readonly-username');
+      const roleSelect = document.getElementById('account-role-select');
+
+      if (ownerInput && document.activeElement !== ownerInput) ownerInput.value = ownerName;
+      if (storeInput && document.activeElement !== storeInput) storeInput.value = appState.storeName;
+      if (roUserInput) roUserInput.value = currentSession.username;
+      if (roleSelect && document.activeElement !== roleSelect) roleSelect.value = roleName;
+    }
+
+    async function saveAccountProfile() {
+      if (!currentSession) return;
+      const newOwnerName = document.getElementById('account-owner-name-input').value.trim();
+      const newStoreName = document.getElementById('account-store-name-input').value.trim();
+      const newRole = document.getElementById('account-role-select').value;
+
+      if (!newOwnerName) {
+        return showToast('Nama pemilik atau kasir tidak boleh kosong.', 'error');
+      }
+      if (!newStoreName) {
+        return showToast('Nama toko / usaha tidak boleh kosong.', 'error');
+      }
+
+      appState.ownerName = newOwnerName;
+      appState.storeName = newStoreName;
+      appState.userRole = newRole;
+
+      const saved = await saveState();
+      if (saved) {
+        showToast('Profil dan identitas usaha berhasil disimpan.', 'success');
       }
     }
 
-    async function checkout() {
-      if (isCheckingOut) return;
-
-      if (cart.length === 0) {
-        return showToast('Keranjang belanja masih kosong.', 'warning');
-      }
-
-      const total = getCartTotal();
-      const rawCash = document.getElementById('pos-cash-received').value.trim();
-      const cash = Number(rawCash);
-
-      if (rawCash === '' || !Number.isFinite(cash) || cash < total) {
-        updateChange();
-        return showToast(`Uang diterima tidak boleh kosong atau kurang dari total bayar (${formatRp(total)}).`, 'error');
-      }
-
-      const now = new Date();
-      const formattedTime = now.toLocaleString('id-ID');
-      const localISO = getLocalDateISO(now);
-
-      const cartSignature = JSON.stringify(cart.map(c => ({ id: c.id, qty: c.qty }))) + `_${cash}`;
-      if (!pendingTxAttempt || pendingTxAttempt.signature !== cartSignature) {
-        pendingTxAttempt = {
-          txId: generateUniqueTxId(),
-          signature: cartSignature
-        };
-      }
-      const txId = pendingTxAttempt.txId;
-
-      if (currentSession && currentSession.type === 'user') {
-        if (!navigator.onLine) {
-          return showToast('Transaksi akun online membutuhkan koneksi internet agar stok tetap akurat.', 'error');
-        }
-
-        if (hasUnsyncedChanges) {
-          return showToast('Kirim ulang catatan yang tertunda terlebih dahulu sebelum memproses transaksi.', 'warning');
-        }
-
-        const btn = document.getElementById('btn-checkout');
-        isCheckingOut = true;
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = 'Memproses Transaksi...';
-        }
-        updateSyncBadge('syncing');
-
-        try {
-          const payloadItems = cart.map(c => ({ id: c.id, name: c.name, qty: c.qty }));
-          const { data: rpcRes, error } = await supabaseClient.rpc('payvora_atomic_checkout', {
-            p_tx_id: txId,
-            p_date_str: formattedTime,
-            p_iso_date: localISO,
-            p_items: payloadItems,
-            p_cash_received: cash
-          });
-
-          if (error) throw error;
-
-          if (!rpcRes || !rpcRes.ok) {
-            updateSyncBadge('synced');
-            if (rpcRes && (rpcRes.code === 'INSUFFICIENT_STOCK' || rpcRes.code === 'PRODUCT_NOT_FOUND')) {
-              pendingTxAttempt = null;
-              await loadState({ showErrorToast: false });
-            }
-            return showToast(rpcRes?.message || 'Transaksi ditolak oleh server.', 'error');
-          }
-
-          const validated = validateWorkspaceSchema(rpcRes.workspace_data);
-          if (validated) {
-            appState = validated;
-          }
-          cloudVersion = Number(rpcRes.version) || (cloudVersion ? cloudVersion + 1 : 1);
-          hasUnsyncedChanges = false;
-          writeLocalCache(appState, cloudVersion, false);
-
-          const confirmedChange = rpcRes.sale && Number.isFinite(Number(rpcRes.sale.change))
-            ? Number(rpcRes.sale.change)
-            : (cash - total);
-
-          cart = [];
-          pendingTxAttempt = null;
-          document.getElementById('pos-cash-received').value = '';
-          renderAll();
-          updateSyncBadge('synced');
-
-          const dupNote = rpcRes.duplicate ? ' (terkonfirmasi dari percobaan sebelumnya)' : '';
-          showToast(`Transaksi ${txId} selesai${dupNote}! Kembalian: ${formatRp(confirmedChange)}.`, 'success');
-          openReceiptModal(txId);
-        } catch (err) {
-          console.error('Atomic checkout error:', err);
-          updateSyncBadge('error', 'Transaksi belum terkonfirmasi karena gangguan koneksi. Tekan Selesaikan Transaksi untuk mencoba ulang dengan aman.');
-          showToast('Koneksi terganggu saat memproses transaksi. Tekan tombol kembali untuk verifikasi aman tanpa transaksi ganda.', 'warning');
-        } finally {
-          isCheckingOut = false;
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'Selesaikan Transaksi';
-          }
-        }
+    function handlePasswordRevealToggle() {
+      if (isPasswordRevealed) {
+        hideRevealedPassword();
         return;
       }
-
-      isCheckingOut = true;
-      const guestBtn = document.getElementById('btn-checkout');
-      if (guestBtn) guestBtn.disabled = true;
-
-      try {
-        for (const item of cart) {
-          const liveProd = appState.products.find(p => p.id === item.id);
-          if (!liveProd || liveProd.stock < item.qty) {
-            return showToast(`Stok "${item.name}" tidak mencukupi untuk menyelesaikan transaksi.`, 'error');
-          }
-        }
-
-        let profit = 0;
-        cart.forEach(item => {
-          const prod = appState.products.find(p => p.id === item.id);
-          if (prod) {
-            prod.stock = Math.max(0, prod.stock - item.qty);
-            profit += (item.price - item.cost) * item.qty;
-            appState.stockLogs.unshift({
-              id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-              date: formattedTime,
-              productName: prod.name,
-              type: 'OUT',
-              qty: item.qty,
-              note: `Penjualan Kasir (${txId})`
-            });
-          }
-        });
-
-        const changeAmount = cash - total;
-        appState.sales.unshift({
-          id: txId,
-          date: formattedTime,
-          isoDate: localISO,
-          items: cart.map(c => ({ id: c.id, name: c.name, qty: c.qty, price: c.price, cost: c.cost })),
-          total,
-          cashReceived: cash,
-          change: changeAmount,
-          profit
-        });
-
-        cart = [];
-        pendingTxAttempt = null;
-        document.getElementById('pos-cash-received').value = '';
-        await saveState();
-        showToast(`Transaksi ${txId} selesai! Kembalian: ${formatRp(changeAmount)}.`, 'success');
-        openReceiptModal(txId);
-      } finally {
-        isCheckingOut = false;
-        if (guestBtn) guestBtn.disabled = false;
-      }
+      openVerifyPasswordModal();
     }
 
-    // =========================================================================
-    // 9B. STRUK TRANSAKSI & PEMBATALAN (VOID) TRANSAKSI
-    // =========================================================================
-    let activeReceiptSale = null;
-
-    function openReceiptModal(txId) {
-      const sale = appState.sales.find(s => s.id === txId);
-      if (!sale) return;
-      activeReceiptSale = sale;
-
-      document.getElementById('receipt-store-name').textContent = appState.storeName;
-      document.getElementById('receipt-tx-id').textContent = sale.id;
-      document.getElementById('receipt-tx-date').textContent = sale.date;
-
-      document.getElementById('receipt-items-list').innerHTML = sale.items.map(it => `
-        <div class="flex justify-between items-start gap-2">
-          <div>
-            <p class="font-medium text-[#0F172A]">${escapeHTML(it.name)}</p>
-            <p class="text-[11px] text-[#64748B]">${it.qty} x ${formatRp(it.price)}</p>
-          </div>
-          <span class="font-semibold text-[#0F172A]">${formatRp(it.qty * it.price)}</span>
-        </div>
-      `).join('');
-
-      const cashVal = Number.isFinite(Number(sale.cashReceived)) ? Number(sale.cashReceived) : sale.total;
-      const changeVal = Number.isFinite(Number(sale.change)) ? Number(sale.change) : Math.max(0, cashVal - sale.total);
-
-      document.getElementById('receipt-total').textContent = formatRp(sale.total);
-      document.getElementById('receipt-cash').textContent = formatRp(cashVal);
-      document.getElementById('receipt-change').textContent = formatRp(changeVal);
-
-      const modal = document.getElementById('receipt-modal');
+    function openVerifyPasswordModal() {
+      const modal = document.getElementById('verify-password-modal');
       const card = modal.firstElementChild;
+      const errBox = document.getElementById('verify-pw-error');
+      const input = document.getElementById('verify-current-pw-input');
+
+      errBox.classList.add('hidden');
+      input.value = '';
       modal.classList.remove('hidden');
       modal.classList.add('flex', 'modal-backdrop-enter');
       if (card) {
         card.classList.remove('modal-card-exit');
         card.classList.add('modal-card-enter');
       }
+      setTimeout(() => input.focus(), 80);
     }
 
-    function closeReceiptModal() {
-      const modal = document.getElementById('receipt-modal');
+    function closeVerifyPasswordModal() {
+      const modal = document.getElementById('verify-password-modal');
       const card = modal.firstElementChild;
       if (card) {
         card.classList.remove('modal-card-enter');
@@ -2853,462 +2013,78 @@
       }, 180);
     }
 
-    function printReceipt() {
-      window.print();
-    }
+    async function verifyCurrentUserPassword(enteredPassword) {
+      if (!currentSession || !enteredPassword) return false;
 
-    async function copyReceiptText() {
-      if (!activeReceiptSale) return;
-      const s = activeReceiptSale;
-      const cashVal = Number.isFinite(Number(s.cashReceived)) ? Number(s.cashReceived) : s.total;
-      const changeVal = Number.isFinite(Number(s.change)) ? Number(s.change) : Math.max(0, cashVal - s.total);
-
-      const lines = [
-        `*${appState.storeName}*`,
-        `No: ${s.id}`,
-        `Waktu: ${s.date}`,
-        `------------------------`,
-        ...s.items.map(it => `${it.name} (${it.qty}x ${formatRp(it.price)}) = ${formatRp(it.qty * it.price)}`),
-        `------------------------`,
-        `Total: ${formatRp(s.total)}`,
-        `Tunai: ${formatRp(cashVal)}`,
-        `Kembalian: ${formatRp(changeVal)}`,
-        `Terima kasih!`
-      ];
-      try {
-        await navigator.clipboard.writeText(lines.join('\n'));
-        showToast('Teks struk berhasil disalin (siap ditempel ke WhatsApp).', 'success');
-      } catch {
-        showToast('Gagal menyalin teks struk.', 'error');
-      }
-    }
-
-    async function voidTransaction(txId) {
-      const idx = appState.sales.findIndex(s => s.id === txId);
-      if (idx === -1) return;
-      const sale = appState.sales[idx];
-
-      const ok = await showConfirmDialog({
-        title: 'Batalkan (Void) Transaksi?',
-        message: `Transaksi ${sale.id} senilai ${formatRp(sale.total)} akan dihapus dari laporan dan stok barang akan dikembalikan otomatis.`,
-        confirmLabel: 'Ya, Batalkan Transaksi',
-        danger: true
-      });
-      if (!ok) return;
-
-      const nowStr = new Date().toLocaleString('id-ID');
-      sale.items.forEach(item => {
-        const prod = appState.products.find(p => p.id === item.id)
-          || appState.products.find(p => p.name.toLowerCase() === item.name.toLowerCase());
-        if (prod) {
-          prod.stock += item.qty;
-          appState.stockLogs.unshift({
-            id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            date: nowStr,
-            productName: prod.name,
-            type: 'IN',
-            qty: item.qty,
-            note: `Pembatalan / Void Transaksi (${sale.id})`
-          });
-        }
-      });
-
-      appState.sales.splice(idx, 1);
-      const saved = await saveState();
-      if (saved) showToast(`Transaksi ${sale.id} dibatalkan dan stok dikembalikan.`, 'info');
-    }
-
-    function resetReportFilters() {
-      const searchEl = document.getElementById('reports-search');
-      const dateEl = document.getElementById('reports-date-filter');
-      if (searchEl) searchEl.value = '';
-      if (dateEl) dateEl.value = '';
-      renderAll();
-    }
-
-    // =========================================================================
-    // 10. SETTINGS, BACKUP, RESTORE & CSV EXPORT
-    // =========================================================================
-    async function saveStoreSettings() {
-      const name = document.getElementById('setting-store-name').value.trim();
-      if (!name) {
-        return showToast('Nama toko tidak boleh kosong.', 'error');
-      }
-      appState.storeName = name;
-      const saved = await saveState();
-      if (saved) showToast('Identitas toko berhasil diperbarui.', 'success');
-    }
-
-    function exportBackupJSON() {
-      if (!currentSession) return;
-      const payload = {
-        app: 'BizTrack',
-        version: 2,
-        exportedAt: new Date().toISOString(),
-        owner: currentSession.username,
-        data: appState
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `backup-biztrack-${currentSession.username.toLowerCase()}-${getLocalDateISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('File cadangan data toko berhasil diunduh.', 'success');
-    }
-
-    function importBackupJSON(event) {
-      const file = event.target.files[0];
-      event.target.value = '';
-      if (!file) return;
-
-      if (file.size > 5 * 1024 * 1024) {
-        return showToast('Ukuran file terlalu besar (maksimal 5MB).', 'error');
+      if (currentSession.type === 'guest') {
+        const storedGuestPw = getLocalAccountPassword(currentSession.storageId);
+        return enteredPassword === storedGuestPw;
       }
 
-      const reader = new FileReader();
-      reader.onload = async (e) => {
+      // Untuk akun online, verifikasi langsung ke Supabase Auth bila online,
+      // atau cocokkan dengan brankas lokal sesi bila sedang offline.
+      if (navigator.onLine) {
         try {
-          const parsed = JSON.parse(e.target.result);
-          const isValidApp = parsed && (parsed.app === 'BizTrack' || parsed.app === 'Payvora' || parsed.app === 'StockBiz') && parsed.data;
-          const rawCandidate = isValidApp ? parsed.data : parsed;
-
-          if (!rawCandidate || typeof rawCandidate !== 'object' || !Array.isArray(rawCandidate.products)) {
-            return showToast('File tidak dikenali. Pilih file cadangan yang diunduh dari BizTrack.', 'error');
-          }
-
-          const validated = validateWorkspaceSchema(rawCandidate);
-          if (!validated) {
-            return showToast('Isi file cadangan rusak dan tidak dapat dipulihkan.', 'error');
-          }
-
-          const ok = await showConfirmDialog({
-            title: 'Pulihkan Data dari File Cadangan?',
-            message: `Data toko "${currentSession.username}" saat ini akan diganti dengan ${validated.products.length} produk dan ${validated.sales.length} transaksi dari file cadangan.`, 
-            confirmLabel: 'Pulihkan Data',
-            danger: true
+          const email = usernameToInternalEmail(currentSession.username);
+          const { error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password: enteredPassword
           });
-          if (!ok) return;
-
-          appState = validated;
-          cart = [];
-          pendingTxAttempt = null;
-          const saved = await saveState({ forceOverwrite: true });
-          if (saved) showToast('Data toko berhasil dipulihkan dari file cadangan.', 'success');
-        } catch {
-          showToast('Gagal membaca file. Pastikan Anda memilih file cadangan BizTrack yang benar.', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function exportSalesCSV() {
-      if (appState.sales.length === 0) {
-        return showToast('Belum ada data transaksi penjualan untuk diekspor.', 'warning');
-      }
-      let csv = 'ID Transaksi,Waktu,Item Terjual,Total Omzet,Estimasi Laba\n';
-      appState.sales.forEach(s => {
-        const itemStr = s.items.map(i => `${i.name} (${i.qty}x)`).join('; ').replace(/"/g, '""');
-        const safeId = String(s.id).replace(/"/g, '""');
-        const safeDate = String(s.date).replace(/"/g, '""');
-        csv += `"${safeId}","${safeDate}","${itemStr}",${s.total},${s.profit}\n`;
-      });
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `laporan-penjualan-${getLocalDateISO()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('File laporan penjualan berhasil diunduh (bisa dibuka di Excel).', 'success');
-    }
-
-    // =========================================================================
-    // 11. SAFE UI RENDERING
-    // =========================================================================
-    function renderAll() {
-      if (!currentSession) return;
-
-      document.getElementById('sidebar-store-name').textContent = appState.storeName;
-      document.getElementById('setting-store-name').value = appState.storeName;
-
-      const emptyBanner = document.getElementById('empty-banner');
-      if (appState.products.length === 0 && appState.sales.length === 0) {
-        emptyBanner.classList.remove('hidden');
-      } else {
-        emptyBanner.classList.add('hidden');
-      }
-
-      const todayISO = getLocalDateISO();
-      const todaySales = appState.sales.filter(s => s.isoDate === todayISO);
-      const todaySum = todaySales.reduce((a, b) => a + b.total, 0);
-      const totalSum = appState.sales.reduce((a, b) => a + b.total, 0);
-      const totalProfit = appState.sales.reduce((a, b) => a + b.profit, 0);
-      const stockAsset = appState.products.reduce((a, b) => a + (b.cost * b.stock), 0);
-      const lowStockItems = appState.products.filter(p => p.stock <= p.minStock);
-
-      animateNumericElement(document.getElementById('dash-today-sales'), todaySum, true);
-      document.getElementById('dash-today-tx').textContent = `${todaySales.length} transaksi hari ini`;
-      animateNumericElement(document.getElementById('dash-total-sales'), totalSum, true);
-      document.getElementById('dash-total-profit').textContent = `Est. Laba: ${formatRp(totalProfit)}`;
-      animateNumericElement(document.getElementById('dash-total-products'), appState.products.length, false);
-      document.getElementById('dash-stock-value').textContent = `Nilai Modal Stok: ${formatRp(stockAsset)}`;
-      animateNumericElement(document.getElementById('dash-low-stock'), lowStockItems.length, false);
-
-      document.getElementById('dash-alert-list').innerHTML = lowStockItems.length
-        ? lowStockItems.map(p => `
-          <div class="flex justify-between items-center p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs">
-            <span class="font-medium text-[#0F172A]">${escapeHTML(p.name)}</span>
-            <span class="font-bold text-[#F59E0B]">Sisa: ${p.stock} (Min: ${p.minStock})</span>
-          </div>`).join('')
-        : '<div class="p-3 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] text-xs text-[#64748B]">Semua stok dalam batas aman.</div>';
-
-      document.getElementById('dash-recent-sales').innerHTML = appState.sales.length
-        ? appState.sales.slice(0, 5).map(s => `
-          <div class="flex justify-between items-center p-2.5 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] text-xs">
-            <div>
-              <span class="font-semibold text-[#0F172A]">${escapeHTML(s.id)}</span>
-              <p class="text-[#64748B]">${escapeHTML(s.date)}</p>
-            </div>
-            <span class="font-bold text-[#16A34A]">${formatRp(s.total)}</span>
-          </div>`).join('')
-        : '<div class="p-3 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] text-xs text-[#64748B]">Belum ada transaksi penjualan.</div>';
-
-      const catFilterEl = document.getElementById('products-category-filter');
-      const prodSearchQ = (document.getElementById('products-search')?.value || '').toLowerCase().trim();
-      const selectedCat = catFilterEl ? catFilterEl.value : '';
-      if (catFilterEl) {
-        const categories = [...new Set(appState.products.map(p => p.category).filter(Boolean))].sort();
-        catFilterEl.innerHTML = '<option value="">Semua Kategori</option>' +
-          categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-        if (selectedCat && categories.includes(selectedCat)) {
-          catFilterEl.value = selectedCat;
-        }
-      }
-
-      const activeCatFilter = catFilterEl ? catFilterEl.value : '';
-      const filteredProducts = appState.products.filter(p => {
-        const matchesQuery = !prodSearchQ || p.name.toLowerCase().includes(prodSearchQ) || p.sku.toLowerCase().includes(prodSearchQ);
-        const matchesCat = !activeCatFilter || p.category === activeCatFilter;
-        return matchesQuery && matchesCat;
-      });
-
-      document.getElementById('products-table-body').innerHTML = filteredProducts.length
-        ? filteredProducts.map(p => `
-          <tr class="hover:bg-[#F1F5F9]/70 transition">
-            <td class="py-3.5 px-4 font-mono text-xs text-[#64748B]">${escapeHTML(p.sku)}</td>
-            <td class="py-3.5 px-4 font-medium text-[#0F172A]">${escapeHTML(p.name)}</td>
-            <td class="py-3.5 px-4 text-[#64748B]">${escapeHTML(p.category)}</td>
-            <td class="py-3.5 px-4 text-[#64748B]">${formatRp(p.cost)}</td>
-            <td class="py-3.5 px-4 font-semibold text-[#0F172A]">${formatRp(p.price)}</td>
-            <td class="py-3.5 px-4">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                p.stock === 0
-                  ? 'bg-red-50 text-[#DC2626] border border-red-200'
-                  : p.stock <= p.minStock
-                    ? 'bg-amber-50 text-[#F59E0B] border border-amber-200'
-                    : 'bg-emerald-50 text-[#16A34A] border border-emerald-200'
-              }">${p.stock}</span>
-            </td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" data-action="edit-product" data-id="${escapeHTML(p.id)}" class="px-2.5 py-1.5 rounded-lg bg-blue-50/80 hover:bg-blue-100 text-[#2563EB] text-xs font-semibold transition">Edit</button>
-                <button type="button" data-action="delete-product" data-id="${escapeHTML(p.id)}" class="px-2.5 py-1.5 rounded-lg bg-red-50/80 hover:bg-red-100 text-[#DC2626] text-xs font-semibold transition">Hapus</button>
-              </div>
-            </td>
-          </tr>`).join('')
-        : `<tr><td colspan="7" class="py-10 text-center text-[#64748B] bg-white">${
-            appState.products.length === 0
-              ? 'Belum ada produk. Klik "+ Tambah Produk" untuk mulai mengisi barang dagangan.'
-              : 'Tidak ada produk yang cocok dengan pencarian atau filter kategori.'
-          }</td></tr>`;
-
-      const stockSelect = document.getElementById('stock-product-select');
-      const prevSelected = stockSelect.value;
-      stockSelect.innerHTML = appState.products.length
-        ? appState.products.map(p => `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)} (Stok: ${p.stock})</option>`).join('')
-        : '<option value="">-- Belum ada produk --</option>';
-      if (prevSelected && appState.products.some(p => p.id === prevSelected)) {
-        stockSelect.value = prevSelected;
-      }
-
-      document.getElementById('stock-history-body').innerHTML = appState.stockLogs.length
-        ? appState.stockLogs.map(l => `
-          <tr class="hover:bg-[#F1F5F9]/70">
-            <td class="py-3 px-4 text-xs text-[#64748B]">${escapeHTML(l.date)}</td>
-            <td class="py-3 px-4 font-medium text-[#0F172A]">${escapeHTML(l.productName)}</td>
-            <td class="py-3 px-4">
-              <span class="px-2 py-0.5 rounded text-xs font-semibold ${
-                l.type === 'IN'
-                  ? 'bg-emerald-50 text-[#16A34A] border border-emerald-200'
-                  : 'bg-red-50 text-[#DC2626] border border-red-200'
-              }">${l.type === 'IN' ? 'Masuk' : 'Keluar'}</span>
-            </td>
-            <td class="py-3 px-4 font-semibold text-[#0F172A]">${l.type === 'IN' ? '+' : '-'}${l.qty}</td>
-            <td class="py-3 px-4 text-[#64748B] text-xs">${escapeHTML(l.note)}</td>
-          </tr>`).join('')
-        : '<tr><td colspan="5" class="py-10 text-center text-[#64748B] bg-white">Belum ada riwayat perubahan stok.</td></tr>';
-
-      const repSearchQ = (document.getElementById('reports-search')?.value || '').toLowerCase().trim();
-      const repDateFilter = document.getElementById('reports-date-filter')?.value || '';
-      const filteredSales = appState.sales.filter(s => {
-        const matchesDate = !repDateFilter || s.isoDate === repDateFilter;
-        const itemNames = s.items.map(i => i.name.toLowerCase()).join(' ');
-        const matchesQuery = !repSearchQ || s.id.toLowerCase().includes(repSearchQ) || itemNames.includes(repSearchQ);
-        return matchesDate && matchesQuery;
-      });
-
-      document.getElementById('reports-table-body').innerHTML = filteredSales.length
-        ? filteredSales.map(s => `
-          <tr class="hover:bg-[#F1F5F9]/70">
-            <td class="py-3.5 px-4 font-mono text-xs font-semibold text-[#2563EB]">${escapeHTML(s.id)}</td>
-            <td class="py-3.5 px-4 text-xs text-[#64748B]">${escapeHTML(s.date)}</td>
-            <td class="py-3.5 px-4 text-xs text-[#0F172A]">${escapeHTML(s.items.map(i => `${i.name} (${i.qty}x)`).join(', '))}</td>
-            <td class="py-3.5 px-4 font-semibold text-[#0F172A]">${formatRp(s.total)}</td>
-            <td class="py-3.5 px-4 font-semibold text-[#16A34A]">${formatRp(s.profit)}</td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" data-action="open-receipt" data-id="${escapeHTML(s.id)}" class="px-2.5 py-1.5 rounded-lg bg-blue-50/80 hover:bg-blue-100 text-[#2563EB] text-xs font-semibold transition">Struk</button>
-                <button type="button" data-action="void-transaction" data-id="${escapeHTML(s.id)}" class="px-2.5 py-1.5 rounded-lg bg-red-50/80 hover:bg-red-100 text-[#DC2626] text-xs font-semibold transition">Batal</button>
-              </div>
-            </td>
-          </tr>`).join('')
-        : `<tr><td colspan="6" class="py-10 text-center text-[#64748B] bg-white">${
-            appState.sales.length === 0
-              ? 'Belum ada riwayat penjualan.'
-              : 'Tidak ada transaksi yang cocok dengan filter pencarian/tanggal.'
-          }</td></tr>`;
-
-      renderPOS();
-    }
-
-    function renderPOS() {
-      const q = (document.getElementById('pos-search')?.value || '').toLowerCase();
-      const filtered = appState.products.filter(p =>
-        p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)
-      );
-
-      const cartQtyMap = new Map(cart.map(c => [c.id, c.qty]));
-
-      document.getElementById('pos-product-grid').innerHTML = filtered.length
-        ? filtered.map(p => {
-          const inCartQty = cartQtyMap.get(p.id) || 0;
-          const remainingStock = Math.max(0, p.stock - inCartQty);
-          const feedbackClass = activeCardFeedback && activeCardFeedback.id === p.id
-            ? (activeCardFeedback.type === 'picked' ? 'just-picked' : 'just-returned')
-            : '';
-          return `
-          <div data-prod-id="${escapeHTML(p.id)}" data-action="add-to-cart" data-id="${escapeHTML(p.id)}"
-            class="cursor-pointer card-surface ${inCartQty > 0 ? 'in-cart-card' : ''} ${feedbackClass} p-4 rounded-xl flex justify-between items-start gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <p class="text-[11px] font-mono text-[#64748B]">${escapeHTML(p.sku)}</p>
-                ${inCartQty > 0 ? `<span class="cart-qty-badge">${inCartQty}x di keranjang</span>` : ''}
-              </div>
-              <h4 class="font-semibold text-[#0F172A] text-sm truncate mt-0.5">${escapeHTML(p.name)}</h4>
-              <p class="text-[#2563EB] font-bold text-sm mt-1">${formatRp(p.price)}</p>
-            </div>
-            <div class="flex flex-col items-end gap-1 flex-shrink-0">
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg tabular-nums ${
-                remainingStock > 0
-                  ? 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A]'
-                  : 'bg-red-50 text-[#DC2626] border border-red-200'
-              }">${inCartQty > 0 ? `Sisa: ${remainingStock}` : `Stok: ${p.stock}`}</span>
-              <span class="text-[10px] font-medium text-[#64748B]">+ Klik tambah</span>
-            </div>
-          </div>`;
-        }).join('')
-        : '<div class="col-span-2 card-surface p-8 rounded-xl text-center text-sm text-[#64748B]">Produk tidak ditemukan.</div>';
-
-      document.getElementById('pos-cart-items').innerHTML = cart.length
-        ? cart.map(c => {
-          const rowAnimClass = lastCartAction && lastCartAction.id === c.id
-            ? (lastCartAction.type === 'add' ? 'cart-item-added' : 'cart-item-removed')
-            : '';
-          return `
-          <div class="${rowAnimClass} flex items-center justify-between gap-2.5 py-2 border-b border-[#CBD5E1]">
-            <div class="min-w-0">
-              <p class="font-semibold text-[#0F172A] text-xs sm:text-xs truncate">${escapeHTML(c.name)}</p>
-              <p class="text-xs text-[#64748B] mt-0.5">${formatRp(c.price)} &times; ${c.qty}</p>
-            </div>
-            <div class="flex items-center gap-2 flex-shrink-0">
-              <button type="button" data-action="update-cart-qty" data-id="${escapeHTML(c.id)}" data-delta="-1" aria-label="Kurangi jumlah" class="w-7 h-7 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A] flex items-center justify-center">-</button>
-              <span class="text-xs font-bold w-6 text-center text-[#0F172A] tabular-nums">${c.qty}</span>
-              <button type="button" data-action="update-cart-qty" data-id="${escapeHTML(c.id)}" data-delta="1" aria-label="Tambah jumlah" class="w-7 h-7 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] border border-[#CBD5E1] font-bold text-[#0F172A] flex items-center justify-center">+</button>
-            </div>
-          </div>`;
-        }).join('')
-        : '<div class="p-3 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] text-center text-xs text-[#64748B]">Keranjang kosong.</div>';
-
-      lastCartAction = null;
-
-      const total = getCartTotal();
-      document.getElementById('pos-total').textContent = formatRp(total);
-      updateChange();
-      updateMobilePosQuickbar();
-    }
-
-    // Delegasi klik untuk elemen dinamis. ID hanya dibaca sebagai data,
-    // tidak pernah disisipkan ke dalam kode JavaScript inline.
-    document.addEventListener('click', (event) => {
-      const actionEl = event.target.closest('[data-action]');
-      if (!actionEl) return;
-
-      const action = actionEl.dataset.action;
-      const id = actionEl.dataset.id;
-
-      switch (action) {
-        case 'edit-product':
-          openProductModal(id);
-          break;
-        case 'delete-product':
-          deleteProduct(id);
-          break;
-        case 'open-receipt':
-          openReceiptModal(id);
-          break;
-        case 'void-transaction':
-          voidTransaction(id);
-          break;
-        case 'add-to-cart':
-          addToCart(id);
-          break;
-        case 'update-cart-qty': {
-          const delta = Number(actionEl.dataset.delta);
-          if (delta === -1 || delta === 1) updateCartQty(id, delta);
-          break;
-        }
-      }
-    });
-
-
-
-    // =========================================================================
-    // 12. INITIALIZATION ON PAGE LOAD
-    // =========================================================================
-    (async function initApp() {
-      try {
-        const savedSessionRaw = localStorage.getItem(ACTIVE_SESSION_KEY);
-        if (savedSessionRaw) {
-          const parsedSession = JSON.parse(savedSessionRaw);
-          if (parsedSession && parsedSession.storageId && parsedSession.username) {
-            if (parsedSession.type === 'guest') {
-              await activateSession(parsedSession);
-              return;
-            }
-            const { data } = await supabaseClient.auth.getUser();
-            if (data && data.user && data.user.id === parsedSession.storageId) {
-              await activateSession(parsedSession);
-              return;
-            }
+          if (!error) {
+            saveLocalAccountPassword(currentSession.storageId, enteredPassword);
+            return true;
           }
+          return false;
+        } catch {
+          const fallbackLocal = getLocalAccountPassword(currentSession.storageId);
+          return Boolean(fallbackLocal && enteredPassword === fallbackLocal);
         }
-      } catch {
-        localStorage.removeItem(ACTIVE_SESSION_KEY);
+      } else {
+        const storedLocal = getLocalAccountPassword(currentSession.storageId);
+        return Boolean(storedLocal && enteredPassword === storedLocal);
       }
-      document.getElementById('auth-screen').classList.remove('hidden');
-    })();
-  </script>
-</body>
-</html>
+    }
+
+    async function submitVerifyPassword(event) {
+      event.preventDefault();
+      const input = document.getElementById('verify-current-pw-input');
+      const errBox = document.getElementById('verify-pw-error');
+      const btn = document.getElementById('btn-verify-pw-submit');
+      const enteredPw = input.value;
+
+      errBox.classList.add('hidden');
+
+      if (!enteredPw) {
+        errBox.textContent = 'Silakan masukkan password saat ini terlebih dahulu.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      try {
+        const isValid = await verifyCurrentUserPassword(enteredPw);
+        if (!isValid) {
+          errBox.textContent = 'Password saat ini tidak sesuai. Silakan periksa kembali.';
+          errBox.classList.remove('hidden');
+          input.select();
+          return;
+        }
+
+        closeVerifyPasswordModal();
+        revealPasswordTemporarily(enteredPw);
+        showToast('Verifikasi berhasil. Sandi akan tertutup otomatis dalam 20 detik.', 'success');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verifikasi & Tampilkan';
+      }
+    }
+
+    function revealPasswordTemporarily(plainPw) {
+      clearInterval(passwordRevealCountdownTimer);
+      isPasswordRevealed = true;
+      revealedPasswordPlain = plainPw;
+      passwordRevealSecondsLeft = 20;
+
+      const displayEl = document.getElementById('
