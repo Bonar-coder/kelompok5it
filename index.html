@@ -266,6 +266,352 @@
       pointer-events: auto;
     }
 
+    /* =========================================================================
+       COMPLEX INTERACTIVE ANIMATIONS & MICRO-INTERACTIONS (GPU ACCELERATED)
+       ========================================================================= */
+    :root {
+      --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Ambient Breathing Background Glow */
+    @keyframes ambientMeshFloat {
+      0%, 100% { background-position: 0% 0%, 100% 0%, 0% 0%; }
+      50% { background-position: 8% 6%, 92% 8%, 0% 0%; }
+    }
+    html, body {
+      background-size: 115% 115%, 115% 115%, 100% 100%;
+      animation: ambientMeshFloat 18s ease-in-out infinite;
+    }
+
+    /* Page / Tab Choreographed Entrance */
+    @keyframes pageReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.992);
+        filter: blur(2px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes cardCascadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .tab-content.tab-animating {
+      animation: pageReveal 0.42s var(--ease-out-expo) both;
+    }
+
+    .tab-content.tab-animating > div:nth-child(1) { animation: cardCascadeUp 0.38s var(--ease-out-expo) 0.02s both; }
+    .tab-content.tab-animating > div:nth-child(2) { animation: cardCascadeUp 0.42s var(--ease-out-expo) 0.07s both; }
+    .tab-content.tab-animating > div:nth-child(3) { animation: cardCascadeUp 0.46s var(--ease-out-expo) 0.12s both; }
+    .tab-content.tab-animating > div:nth-child(4) { animation: cardCascadeUp 0.50s var(--ease-out-expo) 0.17s both; }
+
+    /* KPI Cards Staggered Pop on Dashboard */
+    #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(1) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.06s both; }
+    #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(2) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.12s both; }
+    #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(3) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.18s both; }
+    #tab-dashboard.tab-animating .grid.lg\:grid-cols-4 > .card-surface:nth-child(4) { animation: cardCascadeUp 0.42s var(--ease-spring) 0.24s both; }
+
+    /* Interactive Card Hover Lift & Sheen */
+    .card-surface {
+      position: relative;
+      transition:
+        transform 0.28s var(--ease-out-expo),
+        box-shadow 0.28s var(--ease-out-expo),
+        border-color 0.24s ease,
+        background 0.24s ease;
+    }
+
+    #tab-dashboard .grid.lg\:grid-cols-4 > .card-surface:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow:
+        0 14px 28px -10px rgba(15, 23, 42, 0.16),
+        0 4px 10px -2px rgba(37, 99, 235, 0.1);
+    }
+
+    /* Navigation Button Interactive Indicator & Tactile Feedback */
+    .nav-btn {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.2s var(--ease-spring),
+        background 0.25s var(--ease-out-expo),
+        color 0.2s ease,
+        box-shadow 0.25s ease,
+        padding-left 0.22s var(--ease-out-expo);
+    }
+    .nav-btn:hover {
+      transform: translateX(3px);
+    }
+    .nav-btn:active {
+      transform: scale(0.97);
+    }
+    .nav-btn span:first-child {
+      display: inline-block;
+      transition: transform 0.3s var(--ease-spring);
+    }
+    .nav-btn:hover span:first-child,
+    .nav-btn.tab-active span:first-child {
+      transform: scale(1.18) rotate(-4deg);
+    }
+
+    /* Mobile Drawer Staggered Item Reveal */
+    @media (max-width: 767px) {
+      #mobile-nav-drawer .nav-btn {
+        opacity: 0;
+        transform: translateX(-14px);
+      }
+      #mobile-nav-drawer.mobile-menu-open .nav-btn {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(1) { transition-delay: 0.04s; }
+      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(2) { transition-delay: 0.08s; }
+      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(3) { transition-delay: 0.12s; }
+      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(4) { transition-delay: 0.16s; }
+      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(5) { transition-delay: 0.20s; }
+      #mobile-nav-drawer.mobile-menu-open .nav-btn:nth-child(6) { transition-delay: 0.24s; }
+    }
+
+    /* Tactile Buttons & Ripple Effect */
+    .btn-primary,
+    #tab-settings button,
+    #tab-settings label[class*="cursor-pointer"],
+    #pos-cart-items button {
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.2s var(--ease-spring),
+        box-shadow 0.24s var(--ease-out-expo),
+        background 0.22s ease,
+        border-color 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled),
+    #tab-settings button:hover,
+    #tab-settings label[class*="cursor-pointer"]:hover {
+      transform: translateY(-1.5px);
+    }
+    .btn-primary:active:not(:disabled),
+    #tab-settings button:active,
+    #tab-settings label[class*="cursor-pointer"]:active,
+    #pos-cart-items button:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes rippleExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0.45;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
+      }
+    }
+    .ui-ripple-wave {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.65) 0%, rgba(37,99,235,0.22) 70%, transparent 100%);
+      pointer-events: none;
+      animation: rippleExpand 0.55s var(--ease-out-expo) forwards;
+    }
+
+    /* POS Product Card Interactive Tap, Hover & Add-to-Cart Pulse */
+    #pos-product-grid > .card-surface {
+      transition:
+        transform 0.24s var(--ease-spring),
+        box-shadow 0.26s var(--ease-out-expo),
+        border-color 0.2s ease,
+        background 0.2s ease;
+    }
+    #pos-product-grid > .card-surface:hover {
+      transform: translateY(-3px) scale(1.012);
+    }
+    #pos-product-grid > .card-surface:active {
+      transform: scale(0.965);
+    }
+
+    @keyframes posCardAddedPulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); border-color: #2563EB; }
+      50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); transform: scale(1.02); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); transform: scale(1); }
+    }
+    .pos-card-pop {
+      animation: posCardAddedPulse 0.42s var(--ease-out-expo);
+    }
+
+    /* Cart Item Slide-In & Total Price Bump */
+    @keyframes cartItemSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateX(16px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    .cart-item-enter {
+      animation: cartItemSlideIn 0.3s var(--ease-spring) both;
+    }
+
+    @keyframes valueBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.13); color: #059669; }
+      100% { transform: scale(1); }
+    }
+    .value-bump {
+      display: inline-block;
+      animation: valueBump 0.36s var(--ease-spring);
+    }
+
+    /* Flying Badge Particle from Product Card to Cart */
+    @keyframes flyParticle {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      65% {
+        opacity: 0.92;
+        transform: translate(calc(var(--dx) * 0.72), calc(var(--dy) * 0.72 - 28px)) scale(0.85);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.25);
+      }
+    }
+    .fly-to-cart-dot {
+      position: fixed;
+      z-index: 60;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #2563EB 0%, #059669 100%);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
+      pointer-events: none;
+      animation: flyParticle 0.56s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+    }
+
+    /* Modal & Confirm Dialog Spring Backdrop + Card Morph */
+    @keyframes modalBackdropFade {
+      from { opacity: 0; backdrop-filter: blur(0px); }
+      to { opacity: 1; backdrop-filter: blur(3px); }
+    }
+    @keyframes modalCardSpring {
+      0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.93);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes modalCardOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.95);
+      }
+    }
+
+    .modal-backdrop-enter {
+      animation: modalBackdropFade 0.24s ease forwards;
+    }
+    .modal-card-enter {
+      animation: modalCardSpring 0.34s var(--ease-spring) forwards;
+    }
+    .modal-card-exit {
+      animation: modalCardOut 0.2s ease forwards;
+    }
+
+    /* Table Row Smooth Hover & Entrance */
+    .card-surface tbody tr {
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    /* Auth Screen Card & Form Switch Transition */
+    @keyframes authFormSwitch {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .auth-form-animate {
+      animation: authFormSwitch 0.32s var(--ease-out-expo) both;
+    }
+
+    /* Sync Badge Live Pulse Dot */
+    @keyframes livePulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 0 4px rgba(5, 150, 105, 0); }
+    }
+    #sync-status-badge {
+      transition: all 0.25s ease;
+      animation: livePulseRing 2.8s infinite;
+    }
+
+    /* Toast Spring Entrance & Smooth Exit */
+    @keyframes toastSpringIn {
+      0% { transform: translateY(20px) scale(0.92); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes toastSlideOut {
+      0% { transform: translateX(0) scale(1); opacity: 1; }
+      100% { transform: translateX(24px) scale(0.94); opacity: 0; }
+    }
+    .toast-enter {
+      animation: toastSpringIn 0.34s var(--ease-spring) forwards;
+    }
+    .toast-exit {
+      animation: toastSlideOut 0.24s ease forwards;
+    }
+
+    /* Checkout Success Celebration Ring */
+    @keyframes checkoutSuccessFlash {
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.65); }
+      70% { box-shadow: 0 0 0 14px rgba(5, 150, 105, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+    .checkout-flash {
+      animation: checkoutSuccessFlash 0.65s var(--ease-out-expo);
+    }
+
+    /* Respect Reduced Motion Accessibility Preference */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     @keyframes slideIn {
       from { transform: translateY(12px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
@@ -962,14 +1308,21 @@
         warning: '<span class="text-[#F59E0B] font-bold">Perhatian:</span>',
         info: '<span class="text-[#2563EB] font-bold">Info:</span>'
       };
+      const dismissToast = () => {
+        if (!toast.parentNode || toast.dataset.closing) return;
+        toast.dataset.closing = '1';
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-exit');
+        setTimeout(() => {
+          if (toast.parentNode) toast.remove();
+        }, 230);
+      };
       toast.className = `toast-enter pointer-events-auto p-3.5 rounded-xl border shadow-lg text-xs leading-relaxed flex items-start justify-between gap-3 ${styles[type] || styles.info}`;
       toast.innerHTML = `<div>${badgeText[type] || ''} ${escapeHTML(message)}</div>
         <button type="button" class="text-[#64748B] hover:text-[#0F172A] font-bold">&times;</button>`;
-      toast.querySelector('button').onclick = () => toast.remove();
+      toast.querySelector('button').onclick = dismissToast;
       container.appendChild(toast);
-      setTimeout(() => {
-        if (toast.parentNode) toast.remove();
-      }, 4500);
+      setTimeout(dismissToast, 4400);
     }
 
     function showConfirmDialog({ title, message, confirmLabel = 'Ya, Lanjutkan', danger = false }) {
@@ -993,15 +1346,27 @@
           iconWrap.className = 'w-10 h-10 rounded-lg bg-amber-50 border border-amber-200 text-[#F59E0B] flex items-center justify-center flex-shrink-0 font-bold text-lg';
         }
 
+        const dialogCard = modal.firstElementChild;
         modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        modal.classList.add('flex', 'modal-backdrop-enter');
+        if (dialogCard) {
+          dialogCard.classList.remove('modal-card-exit');
+          dialogCard.classList.add('modal-card-enter');
+        }
 
         const cleanup = (result) => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
           okBtn.onclick = null;
           cancelBtn.onclick = null;
-          resolve(result);
+          if (dialogCard) {
+            dialogCard.classList.remove('modal-card-enter');
+            dialogCard.classList.add('modal-card-exit');
+          }
+          setTimeout(() => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex', 'modal-backdrop-enter');
+            if (dialogCard) dialogCard.classList.remove('modal-card-exit');
+            resolve(result);
+          }, 180);
         };
 
         okBtn.onclick = () => cleanup(true);
@@ -1022,12 +1387,16 @@
       if (mode === 'login') {
         loginTab.className = 'py-3.5 text-sm font-semibold text-[#2563EB] bg-white border-b-2 border-[#2563EB] transition';
         regTab.className = 'py-3.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition';
-        loginForm.classList.remove('hidden');
+        loginForm.classList.remove('hidden', 'auth-form-animate');
+        void loginForm.offsetWidth;
+        loginForm.classList.add('auth-form-animate');
         regForm.classList.add('hidden');
       } else {
         regTab.className = 'py-3.5 text-sm font-semibold text-[#2563EB] bg-white border-b-2 border-[#2563EB] transition';
         loginTab.className = 'py-3.5 text-sm font-medium text-[#475569] hover:text-[#0F172A] transition';
-        regForm.classList.remove('hidden');
+        regForm.classList.remove('hidden', 'auth-form-animate');
+        void regForm.offsetWidth;
+        regForm.classList.add('auth-form-animate');
         loginForm.classList.add('hidden');
       }
     }
@@ -1671,10 +2040,42 @@
       }
     });
 
+    function animateNumericElement(el, targetVal, isCurrency = true, duration = 480) {
+      if (!el) return;
+      const startVal = Number(el.dataset.animVal || 0);
+      if (startVal === targetVal && el.dataset.animInit === '1') {
+        el.textContent = isCurrency ? formatRp(targetVal) : String(targetVal);
+        return;
+      }
+      el.dataset.animInit = '1';
+      el.dataset.animVal = String(targetVal);
+      const startTime = performance.now();
+
+      function step(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(startVal + (targetVal - startVal) * eased);
+        el.textContent = isCurrency ? formatRp(current) : String(current);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = isCurrency ? formatRp(targetVal) : String(targetVal);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
     function switchTab(tabName) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('tab-animating');
+      });
       const target = document.getElementById('tab-' + tabName);
-      if (target) target.classList.remove('hidden');
+      if (target) {
+        target.classList.remove('hidden');
+        void target.offsetWidth;
+        target.classList.add('tab-animating');
+      }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('tab-active');
@@ -1777,9 +2178,14 @@
 
     function openProductModal(id = null) {
       const modal = document.getElementById('product-modal');
+      const modalCard = modal.firstElementChild;
       const editNote = document.getElementById('prod-stock-edit-note');
       modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.add('flex', 'modal-backdrop-enter');
+      if (modalCard) {
+        modalCard.classList.remove('modal-card-exit');
+        modalCard.classList.add('modal-card-enter');
+      }
 
       if (id) {
         const p = appState.products.find(item => item.id === id);
@@ -1810,8 +2216,16 @@
 
     function closeProductModal() {
       const modal = document.getElementById('product-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      const modalCard = modal.firstElementChild;
+      if (modalCard) {
+        modalCard.classList.remove('modal-card-enter');
+        modalCard.classList.add('modal-card-exit');
+      }
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex', 'modal-backdrop-enter');
+        if (modalCard) modalCard.classList.remove('modal-card-exit');
+      }, 180);
     }
 
     function handleModalBackdropClick(event) {
@@ -1984,7 +2398,32 @@
     // =========================================================================
     // 9. CASHIER POS & ATOMIC DATABASE CHECKOUT
     // =========================================================================
-    function addToCart(prodId) {
+    let lastAddedCartId = null;
+
+    function spawnFlyToCartParticle(sourceEl) {
+      const cartEl = document.getElementById('pos-total');
+      if (!sourceEl || !cartEl) return;
+      const srcRect = sourceEl.getBoundingClientRect();
+      const dstRect = cartEl.getBoundingClientRect();
+      if (srcRect.width === 0 || dstRect.width === 0) return;
+
+      const dot = document.createElement('div');
+      dot.className = 'fly-to-cart-dot';
+      dot.textContent = '+1';
+      const startX = srcRect.left + srcRect.width * 0.5 - 13;
+      const startY = srcRect.top + srcRect.height * 0.5 - 13;
+      const dx = (dstRect.left + dstRect.width * 0.5 - 13) - startX;
+      const dy = (dstRect.top + dstRect.height * 0.5 - 13) - startY;
+
+      dot.style.left = startX + 'px';
+      dot.style.top = startY + 'px';
+      dot.style.setProperty('--dx', dx + 'px');
+      dot.style.setProperty('--dy', dy + 'px');
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 580);
+    }
+
+    function addToCart(prodId, cardEl = null) {
       const prod = appState.products.find(p => p.id === prodId);
       if (!prod) return;
       if (prod.stock <= 0) {
@@ -1999,8 +2438,17 @@
       } else {
         cart.push({ id: prod.id, name: prod.name, price: prod.price, cost: prod.cost, qty: 1 });
       }
+      lastAddedCartId = prodId;
       pendingTxAttempt = null;
-      renderPOS();
+
+      if (cardEl) {
+        cardEl.classList.remove('pos-card-pop');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('pos-card-pop');
+        spawnFlyToCartParticle(cardEl);
+      }
+
+      renderPOS({ animateTotal: true });
     }
 
     function updateCartQty(prodId, delta) {
@@ -2158,6 +2606,12 @@
           updateSyncBadge('synced');
 
           const dupNote = rpcRes.duplicate ? ' (terkonfirmasi dari percobaan sebelumnya)' : '';
+          const checkoutBtn = document.getElementById('btn-checkout');
+          if (checkoutBtn) {
+            checkoutBtn.classList.remove('checkout-flash');
+            void checkoutBtn.offsetWidth;
+            checkoutBtn.classList.add('checkout-flash');
+          }
           showToast(`Transaksi ${txId} selesai${dupNote}! Kembalian: ${formatRp(confirmedChange)}.`, 'success');
         } catch (err) {
           console.error('Atomic checkout error:', err);
@@ -2216,6 +2670,12 @@
       pendingTxAttempt = null;
       document.getElementById('pos-cash-received').value = '';
       await saveState();
+      const checkoutBtn = document.getElementById('btn-checkout');
+      if (checkoutBtn) {
+        checkoutBtn.classList.remove('checkout-flash');
+        void checkoutBtn.offsetWidth;
+        checkoutBtn.classList.add('checkout-flash');
+      }
       showToast(`Transaksi ${txId} selesai! Kembalian: ${formatRp(changeAmount)}.`, 'success');
     }
 
@@ -2341,13 +2801,13 @@
       const stockAsset = appState.products.reduce((a, b) => a + (b.cost * b.stock), 0);
       const lowStockItems = appState.products.filter(p => p.stock <= p.minStock);
 
-      document.getElementById('dash-today-sales').textContent = formatRp(todaySum);
+      animateNumericElement(document.getElementById('dash-today-sales'), todaySum, true);
       document.getElementById('dash-today-tx').textContent = `${todaySales.length} transaksi hari ini`;
-      document.getElementById('dash-total-sales').textContent = formatRp(totalSum);
+      animateNumericElement(document.getElementById('dash-total-sales'), totalSum, true);
       document.getElementById('dash-total-profit').textContent = `Est. Laba: ${formatRp(totalProfit)}`;
-      document.getElementById('dash-total-products').textContent = appState.products.length;
+      animateNumericElement(document.getElementById('dash-total-products'), appState.products.length, false);
       document.getElementById('dash-stock-value').textContent = `Nilai Modal Stok: ${formatRp(stockAsset)}`;
-      document.getElementById('dash-low-stock').textContent = lowStockItems.length;
+      animateNumericElement(document.getElementById('dash-low-stock'), lowStockItems.length, false);
 
       document.getElementById('dash-alert-list').innerHTML = lowStockItems.length
         ? lowStockItems.map(p => `
@@ -2432,7 +2892,7 @@
       renderPOS();
     }
 
-    function renderPOS() {
+    function renderPOS({ animateTotal = false } = {}) {
       const q = (document.getElementById('pos-search')?.value || '').toLowerCase();
       const filtered = appState.products.filter(p =>
         p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)
@@ -2440,7 +2900,7 @@
 
       document.getElementById('pos-product-grid').innerHTML = filtered.length
         ? filtered.map(p => `
-          <div onclick="addToCart('${escapeHTML(p.id)}')" class="cursor-pointer card-surface p-4 rounded-xl hover:border-[#2563EB] hover:shadow-md transition flex justify-between items-center gap-3">
+          <div onclick="addToCart('${escapeHTML(p.id)}', this)" class="cursor-pointer card-surface p-4 rounded-xl hover:border-[#2563EB] hover:shadow-md transition flex justify-between items-center gap-3">
             <div class="min-w-0">
               <p class="text-[11px] font-mono text-[#64748B]">${escapeHTML(p.sku)}</p>
               <h4 class="font-semibold text-[#0F172A] text-sm truncate">${escapeHTML(p.name)}</h4>
@@ -2456,7 +2916,7 @@
 
       document.getElementById('pos-cart-items').innerHTML = cart.length
         ? cart.map(c => `
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#CBD5E1]">
+          <div class="${c.id === lastAddedCartId ? 'cart-item-enter' : ''} flex items-center justify-between gap-2 pb-2.5 border-b border-[#CBD5E1]">
             <div class="min-w-0">
               <p class="font-medium text-[#0F172A] text-xs truncate">${escapeHTML(c.name)}</p>
               <p class="text-xs text-[#64748B]">${formatRp(c.price)} x ${c.qty}</p>
@@ -2469,10 +2929,34 @@
           </div>`).join('')
         : '<div class="p-3 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] text-center text-xs text-[#64748B]">Keranjang kosong.</div>';
 
+      lastAddedCartId = null;
+
       const total = getCartTotal();
-      document.getElementById('pos-total').textContent = formatRp(total);
+      const totalEl = document.getElementById('pos-total');
+      totalEl.textContent = formatRp(total);
+      if (animateTotal) {
+        totalEl.classList.remove('value-bump');
+        void totalEl.offsetWidth;
+        totalEl.classList.add('value-bump');
+      }
       updateChange();
     }
+
+    // Global Tactile Ripple Effect on Interactive Buttons
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target.closest('.btn-primary, .nav-btn, #tab-settings button, #tab-settings label');
+      if (!target || target.disabled) return;
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const wave = document.createElement('span');
+      wave.className = 'ui-ripple-wave';
+      wave.style.width = size + 'px';
+      wave.style.height = size + 'px';
+      wave.style.left = (e.clientX - rect.left) + 'px';
+      wave.style.top = (e.clientY - rect.top) + 'px';
+      target.appendChild(wave);
+      setTimeout(() => wave.remove(), 560);
+    }, { passive: true });
 
     // =========================================================================
     // 12. INITIALIZATION ON PAGE LOAD
