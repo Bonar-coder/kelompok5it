@@ -5,10 +5,321 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light only" />
   <title>BizTrack – Manajemen Stok & Kasir</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    @import url('[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap)');
+
+    /* === RESILIENT ZERO-SPECIFICITY FALLBACK CSS (ANTI-FOUC & OFFLINE/SLOW-CDN SAFE) === */
+    :where(*, *::before, *::after) { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #CBD5E1; }
+    :where(body) { margin: 0; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+    :where(h1, h2, h3, h4, p, figure, blockquote, ul, ol, dl, dd) { margin: 0; }
+    :where(button, input, select, textarea) { font-family: inherit; font-size: 100%; color: inherit; margin: 0; padding: 0; }
+    :where(button) { background-color: transparent; background-image: none; cursor: pointer; }
+    :where(table) { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+    :where(svg) { display: block; vertical-align: middle; }
+
+    /* Display & Visibility */
+    .hidden { display: none !important; }
+    :where(.block) { display: block; }
+    :where(.inline-flex) { display: inline-flex; }
+    :where(.flex) { display: flex; }
+    :where(.grid) { display: grid; }
+    :where(.table) { display: table; }
+
+    /* Positioning & Z-Index */
+    :where(.relative) { position: relative; }
+    :where(.fixed) { position: fixed; }
+    :where(.sticky) { position: sticky; }
+    :where(.inset-0) { inset: 0px; }
+    :where(.inset-x-0) { left: 0px; right: 0px; }
+    :where(.top-0) { top: 0px; }
+    :where(.top-6) { top: 1.5rem; }
+    :where(.bottom-0) { bottom: 0px; }
+    :where(.bottom-5) { bottom: 1.25rem; }
+    :where(.right-5) { right: 1.25rem; }
+    :where(.z-30) { z-index: 30; }
+    :where(.z-40) { z-index: 40; }
+    :where(.z-50) { z-index: 50; }
+    :where(.pointer-events-none) { pointer-events: none; }
+
+    /* Flex & Grid */
+    :where(.flex-row) { flex-direction: row; }
+    :where(.flex-col) { flex-direction: column; }
+    :where(.flex-wrap) { flex-wrap: wrap; }
+    :where(.flex-1) { flex: 1 1 0%; }
+    :where(.flex-grow) { flex-grow: 1; }
+    :where(.flex-shrink) { flex-shrink: 1; }
+    :where(.flex-shrink-0) { flex-shrink: 0; }
+    :where(.items-start) { align-items: flex-start; }
+    :where(.items-center) { align-items: center; }
+    :where(.items-end) { align-items: flex-end; }
+    :where(.items-stretch) { align-items: stretch; }
+    :where(.justify-start) { justify-content: flex-start; }
+    :where(.justify-center) { justify-content: center; }
+    :where(.justify-end) { justify-content: flex-end; }
+    :where(.justify-between) { justify-content: space-between; }
+    :where(.grid-cols-1) { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    :where(.grid-cols-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :where(.grid-cols-4) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    :where(.col-span-2) { grid-column: span 2 / span 2; }
+
+    /* Gaps & Spacing */
+    :where(.gap-1) { gap: 0.25rem; }
+    :where(.gap-1\.5) { gap: 0.375rem; }
+    :where(.gap-2) { gap: 0.5rem; }
+    :where(.gap-2\.5) { gap: 0.625rem; }
+    :where(.gap-3) { gap: 0.75rem; }
+    :where(.gap-3\.5) { gap: 0.875rem; }
+    :where(.gap-4) { gap: 1rem; }
+    :where(.gap-6) { gap: 1.5rem; }
+    :where(.space-y-1 > :not([hidden]) ~ :not([hidden])) { margin-top: 0.25rem; }
+    :where(.space-y-1\.5 > :not([hidden]) ~ :not([hidden])) { margin-top: 0.375rem; }
+    :where(.space-y-2 > :not([hidden]) ~ :not([hidden])) { margin-top: 0.5rem; }
+    :where(.space-y-3 > :not([hidden]) ~ :not([hidden])) { margin-top: 0.75rem; }
+    :where(.space-y-3\.5 > :not([hidden]) ~ :not([hidden])) { margin-top: 0.875rem; }
+    :where(.space-y-4 > :not([hidden]) ~ :not([hidden])) { margin-top: 1rem; }
+    :where(.space-y-5 > :not([hidden]) ~ :not([hidden])) { margin-top: 1.25rem; }
+    :where(.space-y-6 > :not([hidden]) ~ :not([hidden])) { margin-top: 1.5rem; }
+
+    /* Sizing */
+    :where(.w-full) { width: 100%; }
+    :where(.w-5) { width: 1.25rem; }
+    :where(.w-6) { width: 1.5rem; }
+    :where(.w-7) { width: 1.75rem; }
+    :where(.w-9) { width: 2.25rem; }
+    :where(.w-10) { width: 2.5rem; }
+    :where(.w-12) { width: 3rem; }
+    :where(.w-14) { width: 3.5rem; }
+    :where(.min-w-0) { min-width: 0px; }
+    :where(.min-w-\[540px\]) { min-width: 540px; }
+    :where(.min-w-\[680px\]) { min-width: 680px; }
+    :where(.min-w-\[700px\]) { min-width: 700px; }
+    :where(.max-w-sm) { max-width: 24rem; }
+    :where(.max-w-md) { max-width: 28rem; }
+    :where(.max-w-lg) { max-width: 32rem; }
+    :where(.max-w-6xl) { max-width: 72rem; }
+    :where(.h-5) { height: 1.25rem; }
+    :where(.h-7) { height: 1.75rem; }
+    :where(.h-9) { height: 2.25rem; }
+    :where(.h-10) { height: 2.5rem; }
+    :where(.h-12) { height: 3rem; }
+    :where(.h-14) { height: 3.5rem; }
+    :where(.h-fit) { height: fit-content; }
+    :where(.min-h-screen) { min-height: 100vh; }
+    :where(.max-h-72) { max-height: 18rem; }
+
+    /* Padding & Margin */
+    :where(.p-2\.5) { padding: 0.625rem; }
+    :where(.p-3) { padding: 0.75rem; }
+    :where(.p-3\.5) { padding: 0.875rem; }
+    :where(.p-4) { padding: 1rem; }
+    :where(.p-5) { padding: 1.25rem; }
+    :where(.p-6) { padding: 1.5rem; }
+    :where(.p-8) { padding: 2rem; }
+    :where(.px-1) { padding-left: 0.25rem; padding-right: 0.25rem; }
+    :where(.px-1\.5) { padding-left: 0.375rem; padding-right: 0.375rem; }
+    :where(.px-2) { padding-left: 0.5rem; padding-right: 0.5rem; }
+    :where(.px-2\.5) { padding-left: 0.625rem; padding-right: 0.625rem; }
+    :where(.px-3) { padding-left: 0.75rem; padding-right: 0.75rem; }
+    :where(.px-3\.5) { padding-left: 0.875rem; padding-right: 0.875rem; }
+    :where(.px-4) { padding-left: 1rem; padding-right: 1rem; }
+    :where(.px-5) { padding-left: 1.25rem; padding-right: 1.25rem; }
+    :where(.py-0\.5) { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    :where(.py-1) { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    :where(.py-1\.5) { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    :where(.py-2) { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    :where(.py-2\.5) { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    :where(.py-3) { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    :where(.py-3\.5) { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    :where(.py-10) { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+    :where(.pt-1) { padding-top: 0.25rem; }
+    :where(.pt-2) { padding-top: 0.5rem; }
+    :where(.pt-3) { padding-top: 0.75rem; }
+    :where(.pt-4) { padding-top: 1rem; }
+    :where(.pb-2\.5) { padding-bottom: 0.625rem; }
+    :where(.pb-3) { padding-bottom: 0.75rem; }
+    :where(.pb-24) { padding-bottom: 6rem; }
+    :where(.mx-3) { margin-left: 0.75rem; margin-right: 0.75rem; }
+    :where(.mx-auto) { margin-left: auto; margin-right: auto; }
+    :where(.mt-0\.5) { margin-top: 0.125rem; }
+    :where(.mt-1) { margin-top: 0.25rem; }
+    :where(.mt-2) { margin-top: 0.5rem; }
+    :where(.mt-3) { margin-top: 0.75rem; }
+    :where(.mt-4) { margin-top: 1rem; }
+    :where(.mb-1) { margin-bottom: 0.25rem; }
+    :where(.mb-1\.5) { margin-bottom: 0.375rem; }
+    :where(.mb-2) { margin-bottom: 0.5rem; }
+    :where(.mb-3) { margin-bottom: 0.75rem; }
+    :where(.mb-5) { margin-bottom: 1.25rem; }
+    :where(.scroll-mt-20) { scroll-margin-top: 5rem; }
+
+    /* Typography */
+    :where(.font-sans) { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    :where(.font-mono) { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    :where(.text-\[10px\]) { font-size: 10px; }
+    :where(.text-\[11px\]) { font-size: 11px; }
+    :where(.text-xs) { font-size: 0.75rem; line-height: 1rem; }
+    :where(.text-sm) { font-size: 0.875rem; line-height: 1.25rem; }
+    :where(.text-base) { font-size: 1rem; line-height: 1.5rem; }
+    :where(.text-lg) { font-size: 1.125rem; line-height: 1.75rem; }
+    :where(.text-xl) { font-size: 1.25rem; line-height: 1.75rem; }
+    :where(.text-2xl) { font-size: 1.5rem; line-height: 2rem; }
+    :where(.font-medium) { font-weight: 500; }
+    :where(.font-semibold) { font-weight: 600; }
+    :where(.font-bold) { font-weight: 700; }
+    :where(.uppercase) { text-transform: uppercase; }
+    :where(.leading-none) { line-height: 1; }
+    :where(.leading-tight) { line-height: 1.25; }
+    :where(.leading-relaxed) { line-height: 1.625; }
+    :where(.tracking-tight) { letter-spacing: -0.025em; }
+    :where(.tracking-wider) { letter-spacing: 0.05em; }
+    :where(.text-left) { text-align: left; }
+    :where(.text-center) { text-align: center; }
+    :where(.text-right) { text-align: right; }
+    :where(.tabular-nums) { font-variant-numeric: tabular-nums; }
+    :where(.truncate) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    :where(.whitespace-nowrap) { white-space: nowrap; }
+    :where(.select-all) { user-select: all; }
+
+    /* Colors - Text */
+    :where(.text-white) { color: #FFFFFF; }
+    :where(.text-\[\#0F172A\]) { color: #0F172A; }
+    :where(.text-\[\#334155\]) { color: #334155; }
+    :where(.text-\[\#475569\]) { color: #475569; }
+    :where(.text-\[\#64748B\]) { color: #64748B; }
+    :where(.text-\[\#94A3B8\]) { color: #94A3B8; }
+    :where(.text-\[\#1D4ED8\]) { color: #1D4ED8; }
+    :where(.text-\[\#2563EB\]) { color: #2563EB; }
+    :where(.text-blue-300) { color: #93C5FD; }
+    :where(.text-\[\#059669\]) { color: #059669; }
+    :where(.text-\[\#16A34A\]) { color: #16A34A; }
+    :where(.text-\[\#D97706\]) { color: #D97706; }
+    :where(.text-\[\#F59E0B\]) { color: #F59E0B; }
+    :where(.text-\[\#DC2626\]) { color: #DC2626; }
+
+    /* Colors - Backgrounds */
+    :where(.bg-white) { background-color: #FFFFFF; }
+    :where(.bg-\[\#F8FAFC\]) { background-color: #F8FAFC; }
+    :where(.bg-\[\#F1F5F9\]) { background-color: #F1F5F9; }
+    :where(.bg-\[\#E2E8F0\]) { background-color: #E2E8F0; }
+    :where(.bg-\[\#E2E8F0\]\/70) { background-color: rgba(226, 232, 240, 0.7); }
+    :where(.bg-\[\#DDE4EE\]) { background-color: #DDE4EE; }
+    :where(.bg-slate-100) { background-color: #F1F5F9; }
+    :where(.bg-slate-900\/50) { background-color: rgba(15, 23, 42, 0.5); }
+    :where(.bg-slate-950\/60) { background-color: rgba(2, 6, 23, 0.6); }
+    :where(.bg-\[\#0B1324\]) { background-color: #0B1324; }
+    :where(.bg-\[\#0B1324\]\/95) { background-color: rgba(11, 19, 36, 0.95); }
+    :where(.bg-\[\#0F172A\]) { background-color: #0F172A; }
+    :where(.bg-\[\#1E293B\]\/90) { background-color: rgba(30, 41, 59, 0.9); }
+    :where(.bg-\[\#2563EB\]) { background-color: #2563EB; }
+    :where(.bg-gradient-to-br) { background-image: linear-gradient(to bottom right, #2563EB, #1D4ED8); }
+    :where(.bg-blue-50) { background-color: #EFF6FF; }
+    :where(.bg-blue-50\/80) { background-color: rgba(239, 246, 255, 0.8); }
+    :where(.bg-emerald-50) { background-color: #ECFDF5; }
+    :where(.bg-\[\#059669\]) { background-color: #059669; }
+    :where(.bg-amber-50) { background-color: #FFFBEB; }
+    :where(.bg-red-50) { background-color: #FEF2F2; }
+    :where(.bg-red-50\/80) { background-color: rgba(254, 242, 242, 0.8); }
+    :where(.bg-\[\#DC2626\]) { background-color: #DC2626; }
+
+    /* Borders, Rounded, Shadows & Overflow */
+    :where(.border) { border-width: 1px; }
+    :where(.border-t) { border-top-width: 1px; }
+    :where(.border-b) { border-bottom-width: 1px; }
+    :where(.border-b-2) { border-bottom-width: 2px; }
+    :where(.border-y) { border-top-width: 1px; border-bottom-width: 1px; }
+    :where(.border-l-4) { border-left-width: 4px; }
+    :where(.border-dashed) { border-style: dashed; }
+    :where(.border-\[\#CBD5E1\]) { border-color: #CBD5E1; }
+    :where(.border-\[\#E2E8F0\]) { border-color: #E2E8F0; }
+    :where(.border-\[\#1E293B\]) { border-color: #1E293B; }
+    :where(.border-\[\#1E2D4A\]) { border-color: #1E2D4A; }
+    :where(.border-\[\#334155\]) { border-color: #334155; }
+    :where(.border-\[\#2563EB\]) { border-color: #2563EB; }
+    :where(.border-l-\[\#2563EB\]) { border-left-color: #2563EB; }
+    :where(.border-blue-200) { border-color: #BFDBFE; }
+    :where(.border-emerald-200) { border-color: #A7F3D0; }
+    :where(.border-emerald-300) { border-color: #6EE7B7; }
+    :where(.border-amber-200) { border-color: #FDE68A; }
+    :where(.border-amber-300) { border-color: #FCD34D; }
+    :where(.border-red-200) { border-color: #FECACA; }
+    :where(.border-red-300) { border-color: #FCA5A5; }
+    :where(.divide-y > :not([hidden]) ~ :not([hidden])) { border-top-width: 1px; }
+    :where(.divide-\[\#CBD5E1\] > :not([hidden]) ~ :not([hidden])) { border-color: #CBD5E1; }
+    :where(.rounded) { border-radius: 0.25rem; }
+    :where(.rounded-md) { border-radius: 0.375rem; }
+    :where(.rounded-lg) { border-radius: 0.5rem; }
+    :where(.rounded-xl) { border-radius: 0.75rem; }
+    :where(.rounded-2xl) { border-radius: 1rem; }
+    :where(.rounded-full) { border-radius: 9999px; }
+    :where(.shadow-sm) { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+    :where(.shadow-md) { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+    :where(.shadow-xl) { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+    :where(.shadow-2xl) { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+    :where(.overflow-hidden) { overflow: hidden; }
+    :where(.overflow-x-auto) { overflow-x: auto; }
+    :where(.overflow-y-auto) { overflow-y: auto; }
+    :where(.opacity-75) { opacity: 0.75; }
+    :where(.cursor-pointer) { cursor: pointer; }
+    :where(.cursor-not-allowed) { cursor: not-allowed; }
+    :where(.transition), :where(.transition-all), :where(.transition-transform) { transition-property: all; transition-duration: 150ms; }
+    :where(.duration-200) { transition-duration: 200ms; }
+
+    /* Interactive States */
+    :where(.hover\:bg-\[\#1D4ED8\]:hover) { background-color: #1D4ED8; }
+    :where(.hover\:bg-\[\#2563EB\]:hover) { background-color: #2563EB; }
+    :where(.hover\:bg-\[\#DC2626\]:hover) { background-color: #DC2626; }
+    :where(.hover\:bg-\[\#E2E8F0\]:hover) { background-color: #E2E8F0; }
+    :where(.hover\:bg-blue-100:hover) { background-color: #DBEAFE; }
+    :where(.hover\:bg-emerald-100:hover) { background-color: #D1FAE5; }
+    :where(.hover\:bg-amber-100:hover) { background-color: #FEF3C7; }
+    :where(.hover\:bg-red-100:hover) { background-color: #FEE2E2; }
+    :where(.hover\:bg-red-700:hover) { background-color: #B91C1C; }
+    :where(.hover\:bg-slate-800:hover) { background-color: #1E293B; }
+    :where(.hover\:text-\[\#0F172A\]:hover) { color: #0F172A; }
+    :where(.hover\:text-\[\#1D4ED8\]:hover) { color: #1D4ED8; }
+    :where(.hover\:text-\[\#DC2626\]:hover) { color: #DC2626; }
+    :where(.hover\:text-white:hover) { color: #FFFFFF; }
+    :where(.hover\:underline:hover) { text-decoration: underline; }
+
+    /* Responsive Breakpoints (sm: 640px, md: 768px, lg: 1024px) */
+    @media (min-width: 640px) {
+      :where(.sm\:flex-row) { flex-direction: row; }
+      :where(.sm\:grid-cols-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      :where(.sm\:items-center) { align-items: center; }
+      :where(.sm\:justify-between) { justify-content: space-between; }
+      :where(.sm\:p-5) { padding: 1.25rem; }
+      :where(.sm\:p-6) { padding: 1.5rem; }
+      :where(.sm\:px-0) { padding-left: 0px; padding-right: 0px; }
+      :where(.sm\:text-2xl) { font-size: 1.5rem; line-height: 2rem; }
+      :where(.sm\:text-xs) { font-size: 0.75rem; line-height: 1rem; }
+      :where(.sm\:w-52) { width: 13rem; }
+      :where(.sm\:w-auto) { width: auto; }
+    }
+    @media (min-width: 768px) {
+      :where(.md\:hidden) { display: none; }
+      :where(.md\:static) { position: static; }
+      :where(.md\:flex-row) { flex-direction: row; }
+      :where(.md\:grid-cols-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      :where(.md\:w-64) { width: 16rem; }
+      :where(.md\:p-3) { padding: 0.75rem; }
+      :where(.md\:p-8) { padding: 2rem; }
+      :where(.md\:pb-8) { padding-bottom: 2rem; }
+      :where(.md\:py-2\.5) { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+      :where(.md\:rounded-lg) { border-radius: 0.5rem; }
+      :where(.md\:border-b-0) { border-bottom-width: 0px; }
+      :where(.md\:border-r) { border-right-width: 1px; }
+      :where(.md\:bg-transparent) { background-color: transparent; }
+      :where(.md\:shadow-none) { box-shadow: none; }
+    }
+    @media (min-width: 1024px) {
+      :where(.lg\:grid-cols-2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      :where(.lg\:grid-cols-3) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      :where(.lg\:grid-cols-4) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      :where(.lg\:col-span-2) { grid-column: span 2 / span 2; }
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
     :root {
       color-scheme: light only;
@@ -61,6 +372,11 @@
     .app-sidebar > div:first-child > div:first-child {
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.14) 0%, rgba(11, 19, 36, 0.4) 100%) !important;
       border-bottom-color: var(--border-navy) !important;
+    }
+
+    .app-sidebar > div:last-child {
+      background: rgba(19, 30, 54, 0.92) !important;
+      border-top-color: var(--border-navy) !important;
     }
 
     .tab-active {
@@ -496,11 +812,13 @@
       -webkit-user-select: none;
     }
 
+    /* Stabilkan tinggi layar di browser mobile (dynamic viewport) */
     .min-h-screen {
       min-height: 100vh;
       min-height: 100dvh;
     }
 
+    /* Isolasi efek hover hanya untuk perangkat dengan kursor/pointer akurat */
     @media (hover: none) and (pointer: coarse) {
       #pos-product-grid > .card-surface:hover,
       .card-surface tbody tr:hover,
@@ -519,7 +837,9 @@
       }
     }
 
+    /* Optimasi khusus layar HP (< 768px) */
     @media (max-width: 767px) {
+      /* Matikan background-attachment fixed & kurangi blur berat agar scroll 60fps mulus */
       html, body {
         background-attachment: scroll !important;
       }
@@ -538,6 +858,7 @@
         background-color: rgba(2, 6, 23, 0.68) !important;
       }
 
+      /* Cegah auto-zoom paksa iOS/Android saat mengetik di input/select */
       input[type="text"],
       input[type="password"],
       input[type="number"],
@@ -548,6 +869,7 @@
         font-size: 16px !important;
       }
 
+      /* Perbesar area sentuh (min 44px) & ergonomi ibu jari */
       #pos-product-grid > .card-surface {
         min-height: 76px;
         padding: 14px !important;
@@ -558,6 +880,7 @@
         border-color: #2563EB !important;
       }
 
+      /* Tombol +/- keranjang ramah jari */
       #pos-cart-items button[data-action="update-cart-qty"] {
         width: 38px !important;
         height: 38px !important;
@@ -565,6 +888,7 @@
         border-radius: 10px !important;
       }
 
+      /* Tombol nominal cepat & checkout lebih tinggi & mudah ditekan */
       #tab-cashier .grid.grid-cols-4 button {
         min-height: 40px;
         font-size: 12px !important;
@@ -574,13 +898,14 @@
         font-size: 15px !important;
       }
 
+      /* Modal dialog di HP muncul nyaman dari bawah / tengah dengan safe-area */
       #confirm-modal,
       #product-modal,
-      #receipt-modal,
-      #verify-password-modal {
+      #receipt-modal {
         padding-bottom: max(16px, env(safe-area-inset-bottom));
       }
 
+      /* Toast di atas safe area bawah */
       #toast-container {
         bottom: max(14px, env(safe-area-inset-bottom));
         right: 0;
@@ -588,6 +913,7 @@
         max-width: 100%;
       }
 
+      /* Optimasi rendering daftar panjang */
       #pos-product-grid > .card-surface,
       #products-table-body tr,
       #stock-history-body tr,
@@ -597,6 +923,7 @@
       }
     }
 
+    /* Bar ringkas keranjang melayang di HP saat tab Kasir aktif */
     #mobile-pos-quickbar {
       padding-bottom: max(12px, env(safe-area-inset-bottom));
     }
@@ -772,40 +1099,38 @@
       </div>
 
       <div id="mobile-nav-drawer" class="flex-1 flex flex-col justify-between bg-[#0B1324] md:bg-transparent shadow-2xl md:shadow-none">
-        <div class="p-3.5 md:p-3 flex-1 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-[#1E293B] md:hidden">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Menu Navigasi</span>
-              <span id="mobile-active-page-badge" class="text-[11px] font-medium text-blue-300">Dashboard</span>
-            </div>
-
-            <nav class="flex flex-col gap-1.5" aria-label="Navigasi Utama">
-              <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tab-active w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-                <span class="text-base leading-none">📊</span>
-                <span>Dashboard</span>
-              </button>
-              <button type="button" onclick="switchTab('cashier')" id="nav-cashier" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-                <span class="text-base leading-none">🛒</span>
-                <span>Kasir Penjualan</span>
-              </button>
-              <button type="button" onclick="switchTab('products')" id="nav-products" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-                <span class="text-base leading-none">📦</span>
-                <span>Produk</span>
-              </button>
-              <button type="button" onclick="switchTab('stock')" id="nav-stock" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-                <span class="text-base leading-none">🔄</span>
-                <span>Manajemen Stok</span>
-              </button>
-              <button type="button" onclick="switchTab('reports')" id="nav-reports" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-                <span class="text-base leading-none">📈</span>
-                <span>Laporan Penjualan</span>
-              </button>
-              <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
-                <span class="text-base leading-none">⚙️</span>
-                <span>Pengaturan & Cadangan</span>
-              </button>
-            </nav>
+        <div class="p-3.5 md:p-3">
+          <div class="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-[#1E293B] md:hidden">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">Menu Navigasi</span>
+            <span id="mobile-active-page-badge" class="text-[11px] font-medium text-blue-300">Dashboard</span>
           </div>
+
+          <nav class="flex flex-col gap-1.5" aria-label="Navigasi Utama">
+            <button type="button" onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tab-active w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">📊</span>
+              <span>Dashboard</span>
+            </button>
+            <button type="button" onclick="switchTab('cashier')" id="nav-cashier" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">🛒</span>
+              <span>Kasir Penjualan</span>
+            </button>
+            <button type="button" onclick="switchTab('products')" id="nav-products" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">📦</span>
+              <span>Produk</span>
+            </button>
+            <button type="button" onclick="switchTab('stock')" id="nav-stock" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">🔄</span>
+              <span>Manajemen Stok</span>
+            </button>
+            <button type="button" onclick="switchTab('reports')" id="nav-reports" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">📈</span>
+              <span>Laporan Penjualan</span>
+            </button>
+            <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
+              <span class="text-base leading-none">⚙️</span>
+              <span>Pengaturan & Cadangan</span>
+            </button>
+          </nav>
 
           <div class="pt-3 mt-3 border-t border-[#1E293B]">
             <button type="button" onclick="switchTab('account')" id="nav-account" class="nav-btn tab-inactive w-full flex items-center gap-3 px-3.5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm text-left transition">
@@ -1148,6 +1473,8 @@
         </div>
       </section>
 
+
+
       <!-- 7. MENU AKUN & KEAMANAN -->
       <section id="tab-account" class="tab-content hidden space-y-6">
         <div class="card-surface rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
@@ -1287,7 +1614,6 @@
         </div>
       </section>
 
-
       <!-- FLOATING MOBILE POS CART BAR (HANYA MUNCUL DI HP SAAT TAB KASIR AKTIF & ADA ITEM) -->
       <div id="mobile-pos-quickbar" class="no-print md:hidden hidden fixed bottom-0 inset-x-0 z-30 bg-[#0B1324]/95 text-white border-t border-[#1E2D4A] px-4 pt-3 shadow-2xl">
         <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
@@ -1404,7 +1730,7 @@
     // =========================================================================
     // 1. SUPABASE CLOUD CONFIGURATION & STORAGE KEYS
     // =========================================================================
-    const SUPABASE_URL = '[https://vqdbqsukxvcvecsltwfs.supabase.co](https://vqdbqsukxvcvecsltwfs.supabase.co)';
+    const SUPABASE_URL = 'https://vqdbqsukxvcvecsltwfs.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_qjoCvB3fxylbvGo0tp0t3g_foIJb4rY';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -1422,8 +1748,6 @@
     let isCheckingOut = false;
     let pendingTxAttempt = null;
     let realtimeChannel = null;
-
-    // State keamanan tampilan password sementara di Menu Akun
     let sessionVerifiedSecret = null;
     let passwordRevealTimer = null;
     let passwordCountdownInterval = null;
@@ -1955,7 +2279,6 @@
       if (errBox) errBox.classList.add('hidden');
 
       try {
-        // Jika sudah pernah terverifikasi pada sesi memori ini, cocokkan langsung
         if (sessionVerifiedSecret !== null && typedPassword === sessionVerifiedSecret) {
           closeVerifyPasswordModal();
           revealPasswordTemporarily(typedPassword);
@@ -1963,7 +2286,6 @@
           return;
         }
 
-        // Verifikasi langsung ke server Supabase Auth untuk sesi yang dipulihkan
         const email = usernameToInternalEmail(currentSession.username);
         const { error } = await supabaseClient.auth.signInWithPassword({
           email,
@@ -2917,13 +3239,13 @@
     // =========================================================================
     // 9. CASHIER POS & STOCK FEEDBACK INTERACTIONS
     // =========================================================================
-    let lastCartAction = null;
-    let activeCardFeedback = null;
+    let lastCartAction = null; // { id: string, type: 'add' | 'remove' }
+    let activeCardFeedback = null; // { id: string, type: 'picked' | 'returned' }
     let flashResetTimer = null;
 
     function triggerProductCardFeedback(prodId, deltaAmount) {
       if (!prodId || !deltaAmount) return;
-      const isPicked = deltaAmount < 0;
+      const isPicked = deltaAmount < 0; // barang diambil ke keranjang => stok berkurang (-1)
       activeCardFeedback = {
         id: prodId,
         type: isPicked ? 'picked' : 'returned'
@@ -2984,11 +3306,11 @@
       let stockChangedBy = 0;
 
       if (newQty <= 0) {
-        stockChangedBy = cart[idx].qty;
+        stockChangedBy = cart[idx].qty; // stok kembali ke rak (+1)
         cart.splice(idx, 1);
       } else if (prod && newQty <= prod.stock) {
         cart[idx].qty = newQty;
-        stockChangedBy = -delta;
+        stockChangedBy = -delta; // delta +1 => stok -1; delta -1 => stok +1
         lastCartAction = { id: prodId, type: delta > 0 ? 'add' : 'remove' };
       } else {
         showToast('Jumlah melebihi stok yang tersedia.', 'warning');
@@ -3719,6 +4041,8 @@
       updateMobilePosQuickbar();
     }
 
+    // Delegasi klik untuk elemen dinamis. ID hanya dibaca sebagai data,
+    // tidak pernah disisipkan ke dalam kode JavaScript inline.
     document.addEventListener('click', (event) => {
       const actionEl = event.target.closest('[data-action]');
       if (!actionEl) return;
@@ -3749,6 +4073,8 @@
         }
       }
     });
+
+
 
     // =========================================================================
     // 12. INITIALIZATION ON PAGE LOAD
